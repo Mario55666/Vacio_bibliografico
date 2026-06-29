@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Radar Bibliográfico MPI-DUAE — Informe de Viabilidad Doctoral</title>
+<meta name="description" content="Tablero de análisis bibliográfico interactivo para la revisión sistemática de literatura sobre el Modelo Pedagógico Inclusivo basado en Diseño Universal de Aprendizaje y Experiencial (MPI-DUAE) en IESP de Lima.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<style>
+/* ========== DESIGN TOKENS ========== */
+:root {
+  --tinta:    #0d1521;
+  --tinta-2:  #14202f;
+  --tinta-3:  #1c2c40;
+  --linea:    #27384f;
+  --niebla:   #8a9bb0;
+  --hueso:    #e8edf2;
+  --senal:    #43d9ad;
+  --ambar:    #f5a623;
+  --rojo:     #ff5d5d;
+  --acento:   #6c8cff;
+  --display:  'Fredoka', sans-serif;
+  --body:     'Plus Jakarta Sans', sans-serif;
+  --mono:     'DM Mono', monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--tinta);
+  color: var(--hueso);
+  font-family: var(--body);
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+h1, h2, h3, h4 { font-family: var(--display); font-weight: 700; line-height: 1.15; }
+h2 { font-size: 1.4rem; margin-bottom: 6px; }
+h3 { font-size: 1.1rem; }
+h4 { font-size: 1rem; }
+a { color: var(--acento); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ========== SECTION HEADERS ========== */
+.sec-num { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--niebla); margin-bottom: 2px; }
+.sec-desc { font-size: 0.86rem; color: var(--niebla); margin-bottom: 18px; max-width: 720px; }
+section { padding: 36px 0; }
+
+/* ========== HEADER ========== */
+header {
+  position: relative;
+  padding: 56px 0 0;
+  background: radial-gradient(1200px 300px at 80% -50%, rgba(108,140,255,.12), transparent, var(--tinta));
+  overflow: hidden;
+}
+.scan {
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(67,217,173,.018) 0px, rgba(67,217,173,.018) 1px, transparent 1px, transparent 6px);
+  pointer-events: none;
+}
+.eyebrow {
+  font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.28em;
+  text-transform: uppercase; color: var(--senal); margin-bottom: 12px;
+}
+header h1 {
+  font-weight: 800; font-size: clamp(1.9rem, 4.4vw, 3.3rem);
+  line-height: 1.04; letter-spacing: -0.02em; margin-bottom: 10px;
+}
+header h1 em { font-style: normal; color: var(--acento); }
+.subtitle { font-size: 1rem; color: var(--niebla); max-width: 680px; margin-bottom: 28px; }
+.meta-strip {
+  display: flex; flex-wrap: wrap; gap: 28px; padding: 20px 0 24px;
+  border-top: 1px solid var(--linea);
+}
+.meta-item .ml { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--niebla); }
+.meta-item .mv { font-family: var(--display); font-weight: 500; font-size: 1.55rem; color: var(--hueso); }
+
+/* ========== FILTERS ========== */
+.filters {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(13,21,33,.92); backdrop-filter: blur(10px);
+  padding: 12px 0; border-bottom: 1px solid var(--linea);
+}
+.filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chip {
+  font-family: var(--mono); font-size: 0.78rem; padding: 5px 14px;
+  border-radius: 20px; border: 1px solid var(--linea); background: transparent;
+  color: var(--niebla); cursor: pointer; transition: .18s; white-space: nowrap;
+}
+.chip:hover { border-color: var(--acento); color: var(--hueso); }
+.chip.active { background: var(--acento); color: #0a1020; font-weight: 500; border-color: var(--acento); }
+.chip-reset {
+  margin-left: auto; font-family: var(--mono); font-size: 0.78rem; padding: 5px 14px;
+  border-radius: 20px; border: 1px solid var(--linea); background: transparent;
+  color: var(--niebla); cursor: pointer; transition: .18s;
+}
+.chip-reset:hover { border-color: var(--rojo); color: var(--rojo); }
+
+/* ========== CARDS ========== */
+.card {
+  background: var(--tinta-2); border: 1px solid var(--linea);
+  border-radius: 10px; padding: 20px; transition: .18s;
+}
+
+/* ========== INTEGRITY NOTE ========== */
+.integrity {
+  margin: 24px 0; background: var(--tinta-2); border: 1px solid var(--linea);
+  border-left: 3px solid var(--ambar); border-radius: 10px; padding: 20px;
+}
+.integrity .tag { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ambar); margin-bottom: 8px; }
+.integrity code { font-family: var(--mono); font-size: 0.82rem; background: var(--tinta-3); padding: 2px 6px; border-radius: 4px; color: var(--senal); }
+
+/* ========== KPIs ========== */
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 16px; }
+.kpi {
+  position: relative; background: var(--tinta-2); border: 1px solid var(--linea);
+  border-radius: 10px; padding: 20px 20px 28px; overflow: hidden; transition: .18s;
+}
+.kpi:hover { border-color: var(--acento); transform: translateY(-2px); }
+.kpi .tag { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--niebla); margin-bottom: 6px; }
+.kpi .val { font-family: var(--display); font-weight: 800; font-size: 2.4rem; line-height: 1; margin-bottom: 4px; }
+.kpi .note { font-size: 0.8rem; color: var(--niebla); }
+.kpi .bar { position: absolute; bottom: 0; left: 0; right: 0; height: 5px; background: var(--tinta-3); }
+.kpi .bar-fill { height: 100%; border-radius: 0 3px 0 0; transition: width .4s ease; }
+.badge-real {
+  position: absolute; top: 12px; right: 12px;
+  font-family: var(--mono); font-size: 0.56rem; letter-spacing: 0.06em;
+  text-transform: uppercase; padding: 2px 6px; border-radius: 4px;
+  border: 1px solid var(--senal); color: var(--senal);
+}
+.ipd-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.dist-card { background: var(--tinta-2); border: 1px solid var(--linea); border-radius: 10px; padding: 20px; }
+.dist-card .tag { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--niebla); margin-bottom: 12px; }
+.hbar { display: flex; height: 22px; border-radius: 6px; overflow: hidden; margin-bottom: 6px; }
+.hbar span { display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 0.64rem; color: #0a1020; font-weight: 500; min-width: 24px; transition: width .4s; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 0.66rem; color: var(--niebla); }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+.geo-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.geo-chip {
+  font-family: var(--mono); font-size: 0.64rem; padding: 3px 10px;
+  border-radius: 12px; border: 1px solid var(--linea); color: var(--niebla);
+}
+.geo-chip.highlight { border-color: var(--senal); color: var(--senal); }
+
+/* ========== PANELS (6 contexts) ========== */
+.panels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.panel {
+  background: var(--tinta-2); border: 1px solid var(--linea);
+  border-radius: 10px; padding: 20px; transition: .18s;
+}
+.panel:hover { border-color: var(--acento); transform: translateY(-2px); }
+.panel .pid { font-family: var(--mono); font-size: 0.72rem; color: var(--niebla); letter-spacing: 0.08em; margin-bottom: 4px; }
+.panel h3 { margin-bottom: 6px; }
+.panel p { font-size: 0.86rem; color: var(--niebla); margin-bottom: 14px; }
+.sema-row { display: flex; gap: 10px; }
+.sema { flex: 1; background: var(--tinta-3); border-radius: 8px; padding: 10px; }
+.sema .sl { font-family: var(--mono); font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--niebla); margin-bottom: 6px; }
+.sema .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+.sema .sv { font-family: var(--mono); font-size: 0.76rem; font-weight: 500; }
+.sema .sc { font-family: var(--mono); font-size: 0.68rem; color: var(--niebla); margin-top: 4px; }
+.r-rojo { background: var(--rojo); }
+.r-ambar { background: var(--ambar); }
+.r-verde { background: var(--senal); }
+.c-rojo { color: var(--rojo); }
+.c-ambar { color: var(--ambar); }
+.c-verde { color: var(--senal); }
+
+/* ========== TIMELINE ========== */
+.tl-card { background: var(--tinta-2); border: 1px solid var(--linea); border-radius: 10px; padding: 20px; }
+.tl-bars { display: flex; align-items: flex-end; gap: 5px; height: 200px; padding: 0 4px; }
+.tl-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; position: relative; }
+.tl-col .b {
+  width: 100%; border-radius: 4px 4px 0 0; min-height: 4px; transition: .18s;
+  background: linear-gradient(180deg, var(--acento), #3a55c4); cursor: pointer;
+}
+.tl-col .b.found { background: linear-gradient(180deg, var(--ambar), #c47d12); }
+.tl-col .b:hover { filter: brightness(1.25); }
+.tl-col .v { font-family: var(--mono); font-size: 0.68rem; color: var(--hueso); margin-bottom: 3px; }
+.tl-col .yr {
+  writing-mode: vertical-rl; transform: rotate(180deg);
+  font-family: var(--mono); font-size: 0.6rem; color: var(--niebla); margin-top: 4px;
+}
+.tl-legend { display: flex; gap: 18px; margin-top: 12px; }
+.tl-legend span { display: flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 0.68rem; color: var(--niebla); }
+.tl-legend .ld { width: 12px; height: 8px; border-radius: 2px; }
+.tl-tooltip {
+  position: absolute; z-index: 200; background: var(--tinta-3);
+  border: 1px solid var(--acento); border-radius: 8px; padding: 10px 14px;
+  font-family: var(--mono); font-size: 0.72rem; color: var(--hueso);
+  pointer-events: none; white-space: nowrap; display: none;
+}
+
+/* ========== CHARTS ========== */
+.chart-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; }
+.chart-card { background: var(--tinta-2); border: 1px solid var(--linea); border-radius: 10px; padding: 20px; }
+.chart-card .tag { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--niebla); margin-bottom: 12px; }
+
+/* ========== MATRIX ========== */
+.mx-wrap { overflow-x: auto; }
+table.mx { width: 100%; min-width: 760px; border-collapse: collapse; }
+table.mx th {
+  font-family: var(--mono); font-size: 0.66rem; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--niebla); padding: 10px 8px;
+  border-bottom: 2px solid var(--linea); text-align: center; position: sticky; top: 0;
+  background: var(--tinta-2);
+}
+table.mx th:first-child { text-align: left; }
+table.mx td { padding: 8px; text-align: center; font-family: var(--mono); font-size: 0.82rem; font-weight: 500; border-bottom: 1px solid var(--linea); }
+table.mx td:first-child { text-align: left; font-family: var(--body); font-weight: 600; font-size: 0.86rem; }
+.c0 { color: #4a5a70; }
+.c-lo { color: var(--rojo); }
+.c-md { color: var(--ambar); }
+.c-hi { color: var(--senal); }
+.th-core { background: rgba(67,217,173,.12) !important; border-bottom: 2px solid var(--senal) !important; }
+.th-ctx { background: rgba(138,155,176,.08) !important; }
+
+/* Enfoques split */
+.enf-split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+.enf-col { background: var(--tinta-2); border: 1px solid var(--linea); border-radius: 10px; padding: 20px; }
+.enf-col.core { border-left: 3px solid var(--senal); }
+.enf-col.ctx { border-left: 3px solid var(--niebla); }
+.enf-item { padding: 10px 0; border-bottom: 1px solid var(--linea); }
+.enf-item:last-child { border-bottom: none; }
+.enf-item .en { font-weight: 600; margin-bottom: 2px; }
+.enf-item .ed { font-size: 0.82rem; color: var(--niebla); }
+.enf-item .et { font-family: var(--mono); font-size: 0.68rem; color: var(--acento); margin-top: 4px; }
+
+/* Gap cards */
+.gap-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+.gap-card {
+  background: var(--tinta-2); border: 1px solid var(--linea); border-radius: 10px;
+  padding: 20px; border-left: 3px solid var(--rojo);
+}
+.gap-card.warn { border-left-color: var(--ambar); }
+.gap-card .gc-cell { font-family: var(--mono); font-size: 0.72rem; color: var(--niebla); margin-bottom: 6px; }
+.gap-card .badge { display: inline-block; font-family: var(--mono); font-size: 0.58rem; padding: 2px 8px; border-radius: 4px; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.06em; }
+.badge.b-rojo { background: rgba(255,93,93,.15); color: var(--rojo); border: 1px solid rgba(255,93,93,.3); }
+.badge.b-ambar { background: rgba(245,166,35,.15); color: var(--ambar); border: 1px solid rgba(245,166,35,.3); }
+.badge.b-verde { background: rgba(67,217,173,.15); color: var(--senal); border: 1px solid rgba(67,217,173,.3); }
+.gap-card p { font-size: 0.84rem; color: var(--niebla); margin-bottom: 10px; }
+.gap-card ol { padding-left: 18px; font-size: 0.82rem; color: var(--hueso); }
+.gap-card ol li { margin-bottom: 4px; }
+.gap-card .db { font-family: var(--mono); font-size: 0.72rem; color: var(--senal); margin-top: 10px; }
+.gap-card .src { font-family: var(--mono); font-size: 0.68rem; color: var(--niebla); margin-top: 4px; }
+
+/* ========== VENN ========== */
+.venn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.venn-highlight {
+  font-family: var(--mono); font-size: 0.86rem; text-align: center;
+  padding: 14px; margin-top: 14px; background: rgba(255,93,93,.08);
+  border: 1px solid rgba(255,93,93,.25); border-radius: 8px; color: var(--rojo);
+}
+.axis-item { padding: 12px 0; border-bottom: 1px solid var(--linea); }
+.axis-item:last-child { border-bottom: none; }
+.axis-item .an { font-weight: 600; color: var(--acento); margin-bottom: 2px; }
+.axis-item .ad { font-size: 0.84rem; color: var(--niebla); }
+
+/* ========== TABLE ========== */
+.table-info { font-family: var(--mono); font-size: 0.76rem; color: var(--niebla); margin-bottom: 10px; }
+.table-wrap { overflow-x: auto; }
+table#refTable { width: 100%; min-width: 700px; border-collapse: collapse; }
+table#refTable th {
+  font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--niebla); padding: 10px 8px;
+  border-bottom: 2px solid var(--linea); text-align: left; cursor: pointer;
+  user-select: none; transition: .18s; white-space: nowrap;
+}
+table#refTable th:hover { color: var(--acento); }
+table#refTable th .sort-arrow { margin-left: 4px; font-size: 0.6rem; }
+table#refTable td { padding: 8px; font-size: 0.82rem; border-bottom: 1px solid var(--linea); vertical-align: middle; }
+.role-tag {
+  display: inline-block; font-family: var(--mono); font-size: 0.58rem;
+  padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.06em;
+}
+.rt-core { background: rgba(67,217,173,.15); color: var(--senal); border: 1px solid rgba(67,217,173,.3); }
+.rt-ctx { background: rgba(138,155,176,.1); color: var(--niebla); border: 1px solid rgba(138,155,176,.25); }
+.rt-comp { background: rgba(245,166,35,.1); color: var(--ambar); border: 1px solid rgba(245,166,35,.25); }
+tr.row-ctx { opacity: .45; transition: opacity .18s; }
+tr.row-ctx:hover { opacity: .85; }
+tr.row-comp { background: rgba(245,166,35,.06); }
+.cat-pill {
+  display: inline-block; font-family: var(--mono); font-size: 0.66rem;
+  padding: 2px 8px; border-radius: 10px; border: 1px solid var(--linea); color: var(--niebla);
+}
+
+/* ========== RECOS ========== */
+.recos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.reco {
+  background: var(--tinta-2); border: 1px solid var(--linea); border-radius: 10px;
+  padding: 20px; border-left: 3px solid var(--rojo);
+}
+.reco.parcial { border-left-color: var(--ambar); }
+.reco h4 { font-family: var(--display); margin-bottom: 8px; }
+.reco ol { padding-left: 18px; font-size: 0.84rem; margin-bottom: 10px; }
+.reco ol li { margin-bottom: 4px; }
+.reco .db { font-family: var(--mono); font-size: 0.72rem; color: var(--senal); margin-top: 8px; }
+.reco .src { font-family: var(--mono); font-size: 0.68rem; color: var(--niebla); margin-top: 4px; }
+
+/* ========== SEMINALES ========== */
+.sem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.sem-col { background: var(--tinta-2); border: 1px solid var(--linea); border-radius: 10px; padding: 20px; }
+.sem-col .sem-badge {
+  display: inline-block; font-family: var(--mono); font-size: 0.62rem;
+  padding: 2px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;
+}
+.sem-col h4 { margin-bottom: 12px; }
+.sem-author { padding: 8px 0; border-bottom: 1px solid var(--linea); font-size: 0.84rem; }
+.sem-author:last-child { border-bottom: none; }
+.sem-author .sa-name { font-weight: 600; }
+.sem-author .sa-year { font-family: var(--mono); font-size: 0.76rem; color: var(--acento); }
+.sem-author .sa-desc { font-size: 0.78rem; color: var(--niebla); margin-top: 2px; }
+
+/* ========== PROBLEMA ========== */
+.prob-levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.prob-card { background: var(--tinta-2); border: 1px solid var(--linea); border-radius: 10px; padding: 20px; }
+.prob-card .tag { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
+.prob-card h4 { margin-bottom: 8px; }
+.prob-card p { font-size: 0.86rem; color: var(--niebla); }
+.prob-card p strong { color: var(--hueso); }
+
+/* ========== JUSTIFICACIÓN ========== */
+.justify {
+  background: linear-gradient(135deg, rgba(108,140,255,.08), transparent 60%, var(--tinta-2));
+  border: 1px solid var(--linea); border-radius: 10px; padding: 28px;
+}
+.justify p { font-size: 0.92rem; color: var(--niebla); margin-bottom: 14px; line-height: 1.7; }
+.justify p strong { color: var(--hueso); }
+.eq-box {
+  text-align: center; font-family: var(--mono); font-size: 1rem; font-weight: 500;
+  color: var(--senal); padding: 18px 24px; margin: 20px auto;
+  border: 1px solid rgba(67,217,173,.3); border-radius: 10px;
+  background: rgba(67,217,173,.06); max-width: 600px;
+}
+
+/* ========== DISEÑO ========== */
+.qbox { background: var(--tinta-2); border: 1px solid var(--linea); border-left: 3px solid var(--senal); border-radius: 10px; padding: 24px; margin-bottom: 16px; }
+.qbox .qp { background: var(--tinta-3); border-radius: 8px; padding: 14px; margin: 12px 0; font-size: 0.92rem; }
+.qp.hyp { border-left: 3px solid var(--senal); }
+table.op { width: 100%; border-collapse: collapse; margin: 16px 0; }
+table.op th { font-family: var(--mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--niebla); padding: 8px; border-bottom: 2px solid var(--linea); text-align: left; }
+table.op td { padding: 8px; font-size: 0.84rem; border-bottom: 1px solid var(--linea); }
+.vrole { display: inline-block; font-family: var(--mono); font-size: 0.58rem; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; }
+.vrole.dep { background: rgba(67,217,173,.15); color: var(--senal); }
+.vrole.ind { background: rgba(108,140,255,.15); color: var(--acento); }
+.vrole.cov { background: rgba(245,166,35,.15); color: var(--ambar); }
+.vrole.med { background: rgba(176,124,255,.15); color: #b07cff; }
+.dg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+.dg { background: var(--tinta-3); border-radius: 8px; padding: 16px; }
+.dg h4 { font-size: 0.92rem; margin-bottom: 6px; }
+.dg p { font-size: 0.82rem; color: var(--niebla); }
+.qchanges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.qchanges .qc {
+  font-family: var(--mono); font-size: 0.66rem; padding: 4px 10px;
+  border-radius: 12px; border: 1px solid var(--linea); color: var(--niebla);
+}
+
+/* ========== BUTTONS ========== */
+.actions { display: flex; gap: 10px; margin: 20px 0; }
+.btn {
+  font-family: var(--mono); font-size: 0.82rem; padding: 10px 22px;
+  border-radius: 8px; border: none; cursor: pointer; transition: .18s; font-weight: 500;
+}
+.btn.primary { background: var(--acento); color: #0a1020; }
+.btn.primary:hover { filter: brightness(1.15); }
+.btn.ghost { background: transparent; border: 1px solid var(--acento); color: var(--acento); }
+.btn.ghost:hover { background: rgba(108,140,255,.1); }
+
+/* ========== FOOTER ========== */
+footer {
+  padding: 40px 0 60px; text-align: center;
+  font-family: var(--mono); font-size: 0.76rem; color: var(--niebla);
+}
+footer strong { color: var(--hueso); }
+
+/* ========== TOOLTIP ========== */
+.idtip {
+  position: fixed; z-index: 200; background: var(--tinta-3);
+  border: 1px solid var(--acento); border-radius: 8px; padding: 12px 16px;
+  font-family: var(--mono); font-size: 0.72rem; color: var(--hueso);
+  pointer-events: none; display: none; max-width: 340px; line-height: 1.5;
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 920px) {
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .panels { grid-template-columns: 1fr; }
+  .chart-grid { grid-template-columns: 1fr; }
+  .recos { grid-template-columns: 1fr; }
+  .enf-split { grid-template-columns: 1fr; }
+  .sem-grid { grid-template-columns: 1fr 1fr; }
+  .prob-levels { grid-template-columns: 1fr; }
+  .gap-cards { grid-template-columns: 1fr; }
+  .venn-grid { grid-template-columns: 1fr; }
+  .ipd-row { grid-template-columns: 1fr; gap: 4px; }
+  h1 { font-size: 2rem !important; }
+}
+@media (max-width: 560px) {
+  .sem-grid { grid-template-columns: 1fr; }
+  .kpis { grid-template-columns: 1fr; }
+  .dg-row { grid-template-columns: 1fr; }
+}
+
+/* ========== PRINT ========== */
+@media print {
+  body { background: #fff; color: #111; }
+  .filters, .actions, .scan { display: none !important; }
+  section { break-inside: avoid; border-color: #ccc; padding: 20px 0; }
+  .panel, .card, .kpi, .reco, .justify, .integrity, .tl-card, .chart-card, .dist-card,
+  .enf-col, .gap-card, .sem-col, .prob-card, .qbox {
+    border-color: #ccc; background: #fff; box-shadow: none; break-inside: avoid;
+  }
+  h1, h2, h3, h4, .kpi .val { color: #111; }
+  .subtitle, .sec-desc, .panel p { color: #444; }
+  .tl-col .b { background: #888 !important; }
+  .eyebrow, .sec-num { color: #666; }
+  .meta-strip { border-color: #ccc; }
+  table.mx th, table#refTable th { color: #444; border-color: #ccc; }
+  table.mx td, table#refTable td { border-color: #ddd; }
+  .chip, .chip-reset, .geo-chip { border-color: #ccc; color: #444; }
+  tr.row-ctx { opacity: .6; }
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.mx .grp { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 6px 8px; text-align: center; font-weight: 600; }
+.mx .grp-core { color: var(--senal); background: rgba(67,217,173,.08); border-bottom: 2px solid var(--senal); }
+.mx .grp-ctx { color: var(--niebla); background: rgba(255,255,255,.03); border-bottom: 2px solid var(--linea); }
+
+.dist-sub { font-size: 0.78rem; line-height: 1.5; color: var(--niebla); margin-bottom: 14px; }
+</style>
+</head>
+<body>
+
+<!-- TOOLTIP CONTAINER -->
+<div class="idtip" id="idtip"></div>
+
+<!-- ===== HEADER ===== -->
+<header>
+  <div class="scan"></div>
+  <div class="wrap">
+    <div class="eyebrow">Vigilancia bibliográfica · Informe de viabilidad doctoral</div>
+    <h1>Radar del vacío bibliográfico sobre <em>MPI-DUAE</em></h1>
+    <p class="subtitle">Modelo Pedagógico Inclusivo basado en Diseño Universal de Aprendizaje y Aprendizaje Experiencial para el desarrollo de competencias creativas y pertenencia inclusiva en IESP de Lima.</p>
+    <div class="meta-strip" id="metaStrip">
+      <div class="meta-item"><div class="ml">Total refs.</div><div class="mv" id="mTotal">—</div></div>
+      <div class="meta-item"><div class="ml">Rango temporal</div><div class="mv" id="mRango">—</div></div>
+      <div class="meta-item"><div class="ml">Categorías</div><div class="mv" id="mCats">5</div></div>
+      <div class="meta-item"><div class="ml">Refs. directas</div><div class="mv" id="mDirectas">—</div></div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== INTRODUCCIÓN ===== -->
+<section id="intro">
+  <div class="wrap">
+    <div class="card" style="margin-top:22px">
+      <div class="sec-num" style="margin-bottom:6px">00 · Introducción</div>
+      <h2 style="margin-bottom:12px">De qué trata este tablero</h2>
+      <p style="font-size:.92rem;line-height:1.7;color:var(--hueso);margin-bottom:12px">Esta investigación propone el <strong>Modelo Pedagógico Integrado DUA-Experiencial (MPI-DUAE)</strong>: una arquitectura que opera los principios del Diseño Universal de Aprendizaje a través del ciclo de aprendizaje experiencial de Kolb, para desarrollar <strong>competencias creativas</strong> y <strong>sentido de pertenencia inclusiva</strong> en estudiantes de Diseño de primer semestre de un IESP público de Lima. El problema de partida es concreto y medible: baja consolidación creativa y débil pertenencia, asociadas a deserción temprana.</p>
+      <p style="font-size:.92rem;line-height:1.7;color:var(--niebla);margin-bottom:12px">El tablero es una <strong>vigilancia bibliográfica</strong>: mapea 119 referencias depuradas contra el objeto exacto de estudio para mostrar, con datos, dónde la literatura ofrece evidencia sólida y dónde quedan vacíos. La lógica de lectura es simple: la evidencia abunda en cada eje por separado (creatividad, inclusión, aprendizaje experiencial), pero la <strong>intersección de los cuatro ejes aplicada a un IESP de Lima es prácticamente nula</strong> —ese es el vacío que justifica el estudio—.</p>
+      <p style="font-size:.92rem;line-height:1.7;color:var(--niebla);margin:0">Las secciones recorren cuatro índices de vacío, la cobertura por dimensión, la densidad temporal con sus anclas fundacionales, la matriz categoría × enfoque, el corpus navegable y, finalmente, el diseño cuasi-experimental derivado del propio corpus. El modelo estadístico se reduce a <strong>3 variables (1 VI + 2 VD)</strong> para proteger la potencia; motivación y bienestar se conservan como sustento teórico.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FILTERS ===== -->
+<div class="filters">
+  <div class="wrap">
+    <div class="filter-row" id="filterRow">
+      <!-- chips generated by JS -->
+    </div>
+  </div>
+</div>
+
+
+
+<section id="indices">
+  <div class="wrap">
+    <div class="sec-num">01 · Índices clave de vacío</div>
+    <h2>Instrumentación del corpus</h2>
+    <p class="sec-desc">Cuatro índices de vacío sobre las 119 referencias depuradas. <strong>IST</strong> (saturación temática) e <strong>IA</strong> (actualidad) salen directos del corpus y son sólidos. <strong>IPD</strong> (proximidad al objeto) e <strong>ITG</strong> (transferibilidad geográfica) son provisionales: IPD es heurístico y el país queda indeterminado en el 58% de los registros. El patrón de fondo: el corpus está actualizado y temáticamente cubierto, pero <em>lejos del objeto exacto</em> —solo 4 refs alcanzan proximidad alta (IPD ≥ 2)—.</p>
+    <div class="kpis" id="kpiGrid"><!-- JS --></div>
+    <div class="ipd-row" id="ipdRow"><!-- JS --></div>
+  </div>
+</section>
+
+<!-- ===== 02 SEIS CONTEXTOS ===== -->
+<section id="paneles">
+  <div class="wrap">
+    <div class="sec-num">02 · Seis contextos doble semáforo</div>
+    <h2>Evidencia por dimensión temática</h2>
+    <p class="sec-desc">Cada una de las 5 dimensiones de la tesis se evalúa con doble semáforo: izquierda = evidencia contra el subtema general (¿hay literatura del eje?); derecha = evidencia contra el objeto exacto MPI-DUAE en un IESP de Lima. Verde &gt;5 directas · Ámbar 3-5 indirectas · Rojo 0-2. <strong>Competencias Creativas</strong> es el eje más cubierto (65 refs); <strong>Bienestar Psicosocial</strong> (6) y <strong>Motivación Intrínseca</strong> (5) son los vacíos críticos —coherente con retirarlas del modelo estadístico y dejarlas como sustento teórico—.</p>
+    <div class="panels" id="panelGrid"><!-- JS --></div>
+  </div>
+</section>
+
+<!-- ===== 03 TIMELINE ===== -->
+<section id="timeline">
+  <div class="wrap">
+    <div class="sec-num">03 · Densidad temporal y anclas fundacionales</div>
+    <h2>Distribución cronológica</h2>
+    <p class="sec-desc">Barras por año (dato real, rango 1984–2025). En ámbar, las 9 obras fundacionales (&lt;2015) que tu marco hereda como instrumentos y teorías semilla: Kolb 1984 (aprendizaje experiencial), IMI 1986 (motivación intrínseca), Torrance 1988 (TTCT), Goodenow 1993 (PSSM, pertenencia), Edmondson 1999 (seguridad psicológica) y WEMWBS 2007 (bienestar). El 80% del corpus es de 2021 o posterior: vigencia alta, anclado en instrumentos clásicos validados.</p>
+    <div class="tl-card" id="tlCard">
+      <div class="tl-bars" id="tlBars"><!-- JS --></div>
+      <div class="tl-legend">
+        <span><span class="ld" style="background:linear-gradient(180deg,var(--acento),#3a55c4)"></span> Contemporáneas</span>
+        <span><span class="ld" style="background:linear-gradient(180deg,var(--ambar),#c47d12)"></span> Fundacionales (&lt;2015)</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 04 DISTRIBUCIÓN ===== -->
+<section id="distrib">
+  <div class="wrap">
+    <div class="sec-num">04 · Distribución del corpus</div>
+    <h2>Categorías y enfoques</h2>
+    <p class="sec-desc">Distribución de las referencias por categoría temática y enfoque metodológico.</p>
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="tag">Referencias por categoría</div>
+        <div class="chart-container" style="position:relative; height:220px; width:100%;"><canvas id="chartCat"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="tag">Referencias por enfoque</div>
+        <div class="chart-container" style="position:relative; height:220px; width:100%;"><canvas id="chartEnf"></canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 05 MATRIZ ===== -->
+<section id="matriz">
+  <div class="wrap">
+    <div class="sec-num">05 · Matriz de vacíos (Categoría × Enfoque)</div>
+    <h2>Mapa de cobertura cruzada</h2>
+    <p class="sec-desc">Cada celda muestra el número de referencias que cruzan una categoría con un enfoque. Las celdas en rojo señalan vacíos críticos.</p>
+    <div class="card">
+      <div class="mx-wrap"><table class="mx" id="matrizTable"><!-- JS --></table></div>
+    </div>
+
+    <div class="sec-num" style="margin-top:28px">Enfoques núcleo vs. contexto</div>
+    <div class="enf-split" id="enfSplit"><!-- JS --></div>
+
+    <div class="sec-num" style="margin-top:28px">Vacíos críticos — Recomendaciones por celda</div>
+    <div class="gap-cards" id="gapCards"><!-- JS --></div>
+  </div>
+</section>
+
+<!-- ===== 06 INTERSECCIÓN ===== -->
+<section id="venn">
+  <div class="wrap">
+    <div class="sec-num">06 · Intersección temática del objeto</div>
+    <h2>Los cuatro ejes del MPI-DUAE</h2>
+    <p class="sec-desc">Cobertura de cada eje constitutivo del modelo y su intersección simultánea.</p>
+    <div class="venn-grid">
+      <div class="chart-card">
+        <div class="tag">Cobertura por eje</div>
+        <div class="chart-container" style="position:relative; height:200px; width:100%;"><canvas id="chartVenn"></canvas></div>
+        <div class="venn-highlight" id="vennMsg">La intersección de los cuatro ejes simultáneamente sobre IESP de Lima = <strong>0 referencias</strong>.</div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:14px">Ejes del modelo</h3>
+        <div id="axisDesc"><!-- JS --></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 07 TABLA ===== -->
+<section id="tabla">
+  <div class="wrap">
+    <div class="sec-num">07 · Tabla dinámica de referencias</div>
+    <h2>Corpus completo</h2>
+    <p class="sec-desc">Haz clic en los encabezados para ordenar. Los filtros de categoría se aplican en tiempo real.</p>
+    <div class="table-info" id="tableInfo">Mostrando 0 de 0 referencias</div>
+    <div class="card">
+      <div class="table-wrap">
+        <table id="refTable">
+          <thead><tr id="refHead"><!-- JS --></tr></thead>
+          <tbody id="refBody"><!-- JS --></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" onclick="window.print()">⎙ Exportar PDF</button>
+      <button class="btn ghost" onclick="document.getElementById('indices').scrollIntoView({behavior:'smooth'})">↑ Volver arriba</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 08 RECOMENDACIONES ===== -->
+<section id="recos">
+  <div class="wrap">
+    <div class="sec-num">08 · Recomendaciones generativas por vacío</div>
+    <h2>Estrategias de búsqueda sugeridas</h2>
+    <p class="sec-desc">Recomendaciones priorizadas para fortalecer los vacíos identificados en la matriz.</p>
+    <div class="recos" id="recoGrid"><!-- JS --></div>
+  </div>
+</section>
+
+<!-- ===== 09 SEMINALES ===== -->
+<section id="seminales">
+  <div class="wrap">
+    <div class="sec-num">09 · Autores seminales del modelo</div>
+    <h2>Pilares teóricos</h2>
+    <p class="sec-desc">Autores fundamentales organizados por variable de investigación.</p>
+    <div class="sem-grid" id="semGrid"><!-- JS --></div>
+  </div>
+</section>
+
+<!-- ===== 10 PLANTEAMIENTO ===== -->
+<section id="problema">
+  <div class="wrap">
+    <div class="sec-num">10 · Planteamiento del problema</div>
+    <h2>Tres niveles de formulación</h2>
+    <div class="prob-levels" id="probLevels"><!-- JS --></div>
+  </div>
+</section>
+
+<!-- ===== 11 JUSTIFICACIÓN ===== -->
+<section id="justificacion">
+  <div class="wrap">
+    <div class="sec-num">11 · Justificación del vacío</div>
+    <h2>Argumento de originalidad</h2>
+    <div class="justify" id="justifyCard"><!-- JS --></div>
+  </div>
+</section>
+
+<!-- ===== 12 DISEÑO ===== -->
+<section id="disenio">
+  <div class="wrap">
+    <div class="sec-num">12 · Diseño cuantitativo propuesto</div>
+    <h2>Arquitectura metodológica</h2>
+    <div id="designCard"><!-- JS --></div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="wrap">
+    <p><strong>Modelo Pedagógico Inclusivo basado en DUA y Aprendizaje Experiencial (MPI-DUAE)</strong></p>
+    <p>Doctorante: Mg. Mario Quiroz Martínez · Universidad Tecnológica del Perú · 2026</p>
+    <p style="margin-top:8px">Dashboard generado para defensa de viabilidad doctoral · Corpus depurado: 119 referencias</p>
+  </div>
+</footer>
+
+<script>
+/* =========================================================================
+   DATA — CORPUS DE 408 REFERENCIAS (396 + 12 complementarias)
+   Clasificadas desde los PDFs del directorio de investigación
+   ========================================================================= */
+
+const CATS = [
+  "Competencias Creativas",
+  "Motivación Intrínseca",
+  "Bienestar Psicosocial",
+  "Estilos de Aprendizaje",
+  "Equidad e Inclusión"
+];
+
+const ENFOQUES = [
+  "Aprendizaje centrado",
+  "Educación inclusiva y equidad",
+  "Diseño de competencias",
+  "Evaluación y psicometría",
+  "Motivación y autorregulación",
+  "Salud mental y bienestar",
+  "Innovación pedagógica"
+];
+
+// CORE enfoques (entran al modelo estadístico)
+const CORE_ENF = ["Aprendizaje centrado", "Educación inclusiva y equidad", "Diseño de competencias"];
+// CONTEXT enfoques (marco teórico)
+const CTX_ENF = ["Evaluación y psicometría", "Motivación y autorregulación", "Salud mental y bienestar", "Innovación pedagógica"];
+
+const REFS = [
+  {"id": "id1", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Diseño de competencias", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Cultivating independent thinkers: The triad of artificial intelligence, Bloom’s taxonomy and critical thinking in assessment pedagogy", "autores": "Lubbe, Anitia; Marais, Elma; Kruger, Donnavan", "revista": "Education and Information Technologies", "doi": "10.1007/s10639-025-13476-x"},
+  {"id": "id2", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Diseño de competencias", "anio": 2024, "rol": "core", "ipd": 1, "pais": "EE.UU.", "seminal": false, "titulo": "Ciencias de la Educación Artículo ¿Efecto positivo o negativo y general o diferenciado? Correlación entre la participación de los padres y el rendimiento estudiantil", "autores": "Bacskai, Katinka; Alter, Emese; Dan, Beáta Andrea; Adobe, Krisztina; Pusztai, Gabriella", "revista": "", "doi": "10.3390/educsci1409094"},
+  {"id": "id3", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Innovación pedagógica", "anio": 2022, "rol": "ctx", "ipd": 1, "pais": "EE.UU.", "seminal": false, "titulo": "Cita: Tsela, Dimitra, Rosie Drosou Tsela e Ignacio González López. 2023. Relaciones entreEstilo de Crianza y Prácticas de Crianza y Relaciones entre el estilo de crianza y las prácticas de crianza y el rendimiento escolar de los niños", "autores": "Tsela, Dimitra; Tsela, Rosie Drosou; González López, Ignacio", "revista": "", "doi": "10.3390/socsci12"},
+  {"id": "id4", "categoria": "Bienestar Psicosocial", "subcategoria": "Pertenencia / seguridad grupal", "enfoque": "Salud mental y bienestar", "anio": 2025, "rol": "ctx", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Academic Goals and Attitudes Towards Institutional Authority: A Relationship Mediated by Life Satisfaction and Sense of Belonging to the School", "autores": "Giaquinto, Laura; Sanz, Roberto; García-Grau, Pau", "revista": "European Journal of Investigation in Health, Psychology and Education", "doi": "10.3390/ejihpe15050088"},
+  {"id": "id5", "categoria": "Competencias Creativas", "subcategoria": "Pensamiento divergente", "enfoque": "Innovación pedagógica", "anio": 2022, "rol": "ctx", "ipd": 1, "pais": "EE.UU.", "seminal": false, "titulo": "How personality moderates the relationships between childhood environment, flow metacognitions, and creative ideational behavior: A preliminary study", "autores": "Zaeske, Lauren M; Long, Haiying; Kahnke, Susanna A; Kerr, Barbara A", "revista": "Thinking Skills and Creativity", "doi": "https://doi.org/10.1016/j.tsc.2022.101040"},
+  {"id": "id6", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Innovación pedagógica", "anio": 2021, "rol": "ctx", "ipd": 1, "pais": "EE.UU.", "seminal": false, "titulo": "RETRACTED: Gifted students creativity: The role of preliminary orientation and individual learning strategies", "autores": "Jakubakynov, Beibit; Berechikidze, Iza; Kartashova, Oxana; Kochetkova, Galina", "revista": "Thinking Skills and Creativity", "doi": "https://doi.org/10.1016/j.tsc.2021.100883"},
+  {"id": "id7", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Motivación y autorregulación", "anio": 2024, "rol": "ctx", "ipd": 1, "pais": "China", "seminal": false, "titulo": "From no distinction to direction, the impact of motivation on creativity: The contribution of environmental resources and grit", "autores": "Zhang, Youran; Wang, Yining; Su, Yanjie", "revista": "Thinking Skills and Creativity", "doi": "https://doi.org/10.1016/j.tsc.2024.101609"},
+  {"id": "id8", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Innovación pedagógica", "anio": 2025, "rol": "ctx", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "A systematic review of factors influencing K-12 teachers’ creative teaching across different forms: An ecological perspective", "autores": "Yang, Xuanyang; Shen, Jin; Cropley, David H; Zheng, Yonghe", "revista": "Thinking Skills and Creativity", "doi": "https://doi.org/10.1016/j.tsc.2025.101869"},
+  {"id": "id9", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Diseño de competencias", "anio": 2025, "rol": "core", "ipd": 1, "pais": "China", "seminal": false, "titulo": "Student creative thinking in East Asia: The role of extracurricular activities and supportive environments", "autores": "Li, Jiali; Fan, Qixing; Zhao, Kai; Zhang, Yanan; Liang, Huiqing", "revista": "Thinking Skills and Creativity", "doi": "https://doi.org/10.1016/j.tsc.2025.101937"},
+  {"id": "id10", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Motivación y autorregulación", "anio": 2020, "rol": "ctx", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "A review study about creativity in adolescence: Where is the social context?", "autores": "J. A. C. van der Zanden, Petrie; Meijer, Paulien C; Beghetto, Ronald A", "revista": "Thinking Skills and Creativity", "doi": "https://doi.org/10.1016/j.tsc.2020.100702"},
+  {"id": "id11", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Innovación pedagógica", "anio": 2021, "rol": "ctx", "ipd": 1, "pais": "EE.UU.", "seminal": false, "titulo": "Gifted students creativity: The role of preliminary orientation and individual learning strategies", "autores": "Jakubakynov, Beibit; Berechikidze, Iza; Kartashova, Oxana; Kochetkova, Galina", "revista": "Thinking Skills and Creativity", "doi": "10.1016/j.tsc.2021.100883"},
+  {"id": "id12", "categoria": "Estilos de Aprendizaje", "subcategoria": "Aprendizaje experiencial", "enfoque": "Aprendizaje centrado", "anio": 1984, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": true, "titulo": "Experiential Learning: Experience As The Source Of Learning And Development", "autores": "Kolb, David A.", "revista": "", "doi": ""},
+  {"id": "id13", "categoria": "Estilos de Aprendizaje", "subcategoria": "Aprendizaje experiencial", "enfoque": "Aprendizaje centrado", "anio": 2024, "rol": "core", "ipd": 2, "pais": "México", "seminal": false, "titulo": "Bridging the gap: bioinspired robotics as catalyst for interdisciplinary education", "autores": "Cayetano-Jiménez, Israel Ulises; Bustamante-Bello, Rogelio; Ramírez-Cadena, Miguel", "revista": "Frontiers in Education", "doi": "10.3389/feduc.2024.1375487"},
+  {"id": "id14", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 1, "pais": "India", "seminal": false, "titulo": "Foregrounding Design Thinking in Project-Based Learning Amid the Transition to the New Normal", "autores": "Kee, Tris; Kuys, Blair; King, Ronnel B.", "revista": "Interdisciplinary Journal of Problem-based Learning", "doi": "10.14434/ijpbl.v19i1.34520"},
+  {"id": "id15", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Innovación pedagógica", "anio": 1996, "rol": "ctx", "ipd": 1, "pais": "No determinado", "seminal": true, "titulo": "Creativity In Context : Update To The Social Psychology Of Creativity", "autores": "Amabile, Teresa M.", "revista": "", "doi": ""},
+  {"id": "id16", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Using design thinking for developing pre-service teachers’ creativity in designing teaching plans to promote interactive learning in mathematics", "autores": "Albay, Eduard M.; Eisma, Delia V.", "revista": "Learning and Instruction", "doi": "10.1016/J.LEARNINSTRUC.2024.102070"},
+  {"id": "id17", "categoria": "Motivación Intrínseca", "subcategoria": "Entornos activos", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Embedding entrepreneurship and technology literacy in the student curriculum: A case study of a module for real estate students", "autores": "Borghi, Matteo", "revista": "Innovations in Education and Teaching International", "doi": "10.1080/14703297.2024.2382413"},
+  {"id": "id18", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Aprendizaje centrado", "anio": 2022, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Disciplinary variations in student perceptions of active learning classrooms", "autores": "Chiu, Pit Ho Patrio; Im, Siu Wo Tarloff; Shek, Chan Hung", "revista": "International Journal of Educational Research Open", "doi": "10.1016/j.ijedro.2022.100131"},
+  {"id": "id19", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Educación inclusiva y equidad", "anio": 2022, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Design thinking para la educación inclusiva: una revisión de literatura", "autores": "Guillén-Guerrero, Gabriela; Mogrovejo, Cristian; Klein, Christine", "revista": "Temas en Debate", "doi": ""},
+  {"id": "id20", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Aprendizaje centrado", "anio": 2019, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Pedagogical model to train specialists for Industry 4.0 at University", "autores": "Ovinova, L. N.; Shraiber, E. G.", "revista": "Perspektivy Nauki i Obrazovania", "doi": "10.32744/pse.2019.4.34"},
+  {"id": "id21", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "How to set up a formal Design Thinking course that works? A practical guide for higher education settings", "autores": "Guaman-Quintanilla, Sharon; Alcivar, Isabel; Caicedo, Guido; Everaert, Patricia; Chiluiza, Katherine", "revista": "Thinking Skills and Creativity", "doi": "10.1016/j.tsc.2025.101759"},
+  {"id": "id22", "categoria": "Equidad e Inclusión", "subcategoria": "Pertenencia NEE", "enfoque": "Educación inclusiva y equidad", "anio": 2025, "rol": "core", "ipd": 1, "pais": "EE.UU.", "seminal": false, "titulo": "Breaking Barriers in Inclusive Education – Results of Teachers’ Readiness to Implement Innovations in the Work with Children with Disabilities", "autores": "Nikolaesku, Inna; Malashevska, Iryna; Lytvyn, Inna; Vinarchuk, Nataliia; Vlasenko, Ruslana; Sivkovych, Halyna; Mazur, Piotr", "revista": "Journal of Vasyl Stefanyk Precarpathian National University", "doi": "10.15330/jpnu.12.3.134-149"},
+  {"id": "id23", "categoria": "Estilos de Aprendizaje", "subcategoria": "Aprendizaje experiencial", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 1, "pais": "Indonesia", "seminal": false, "titulo": "ENHANCING CRITICAL THINKING SKILLS IN GRADUATES: AN EXPERIENTIAL LEARNING APPROACH", "autores": "Hermita, Neni; Shirazi, Shaista; Talib, Corrienna Abdul; Ahmad, Nur Jahan", "revista": "Jurnal Ilmiah Peuradeun", "doi": "10.26811/peuradeun.v13i2.1378"},
+  {"id": "id24", "categoria": "Estilos de Aprendizaje", "subcategoria": "Aprendizaje experiencial", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 1, "pais": "Indonesia", "seminal": false, "titulo": "Bridging Entrepreneurship Education and Digital Transformation: A Novel Experiential Learning Model for Entrepreneurial Mindset Development", "autores": "Rahmi, Elvi; Darmansyah, Darmansyah; Yulastri, Asmar; Handrianto, Ciptro", "revista": "International Journal of Learning, Teaching and Educational Research", "doi": "10.26803/ijlter.24.4.29"},
+  {"id": "id25", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Educación inclusiva y equidad", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Shipping creativity: Arts-in-a-box for experiential learning in online courses", "autores": "Pavlou, Victoria", "revista": "International Journal of Education Through Art", "doi": "10.1386/eta_00205_7"},
+  {"id": "id26", "categoria": "Estilos de Aprendizaje", "subcategoria": "Aprendizaje experiencial", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 1, "pais": "EE.UU.", "seminal": false, "titulo": "Determinants of entrepreneurial intentions among postgraduate students: evidence from a University in the Eastern Cape", "autores": "Chagi, Ntomboxolo Girlie; Ncanywa, Thobeka; Asaleye, Abiola John", "revista": "Frontiers in Education", "doi": "10.3389/feduc.2025.1635239"},
+  {"id": "id27", "categoria": "Estilos de Aprendizaje", "subcategoria": "LSI Kolb validación", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "PROBLEM-BASED LEARNING IN DEVELOPING STUDENTS' COMMUNICATIVE SKILLS AND CREATIVITY IN TEACHING ENGLISH FOR SPECIFIC PURPOSES", "autores": "Šliogerienė, Jolita; Darginavičienė, Irena; Suchanova, Jelena; Gulbinskienė, Dalia; Jakučionytė, Viktorija", "revista": "Creativity Studies", "doi": "10.3846/cs.2025.22343"},
+  {"id": "id28", "categoria": "Equidad e Inclusión", "subcategoria": "DUA / UDL", "enfoque": "Educación inclusiva y equidad", "anio": 2025, "rol": "core", "ipd": 1, "pais": "España", "seminal": false, "titulo": "Impact of service-learning on perception towards people with intellectual disabilities in the university context", "autores": "Peña-Martínez, Juan; Mampaso Desbrow, Joanne; Moraleda Ruano, Álvaro; Ruiz-Vicente, Diana", "revista": "Pedagogia Social", "doi": "10.7179/PSRI_2025.46.14"},
+  {"id": "id29", "categoria": "Estilos de Aprendizaje", "subcategoria": "Aprendizaje experiencial", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 1, "pais": "Perú", "seminal": false, "titulo": "Teaching to transgress through residential education: Nurturing pedagogical innovation to tackle the climate and nature emergencies in higher education", "autores": "Nicol, Robbie; Higgins, Pete", "revista": "Journal of Moral Education", "doi": "10.1080/03057240.2024.2360239"},
+  {"id": "id30", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 1, "pais": "EE.UU.", "seminal": false, "titulo": "Incubating Ideas: A Typology of Design Thinking Academic Centers in American Higher Education", "autores": "Konkel, Margaret T.", "revista": "New Directions for Higher Education", "doi": "10.1002/he.20520"},
+  {"id": "id31", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Using simulations to meld didactic and constructivist teaching methods in complex second year STEM courses", "autores": "Costabile, Maurizio; Birbeck, David; Aitchison, Claire", "revista": "International Journal of Science Education", "doi": "10.1080/09500693.2024.2314010"},
+  {"id": "id32", "categoria": "Estilos de Aprendizaje", "subcategoria": "Aprendizaje experiencial", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 1, "pais": "EE.UU.", "seminal": false, "titulo": "Hackathons as experiential learning platforms for engineering design skills", "autores": "Sotaquirá-Gutiérrez, Ricardo; Beltran, Luis Miguel; Garzon Ruiz, Juan Pablo", "revista": "Cogent Education", "doi": "10.1080/2331186X.2024.2442187"},
+  {"id": "id33", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Soft skills development in ICT students: an evaluation of teaching methods by university educators", "autores": "Llorens, Ariadna; Trullols, Enric; Pérez-Poch, Antoni; Petrović, Nikola", "revista": "Cogent Education", "doi": "10.1080/2331186X.2024.2437906"},
+  {"id": "id34", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Diseño de competencias", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "More than just fun: Investigating students’ perceptions towards the potential of leveraging esports for promoting the acquisition of 21st century skills", "autores": "Zhong, Yuchun; Guo, Kai; Fryer, Luke Kutszik; Chu, Samuel Kai Wah; Deng, Hao", "revista": "Education and Information Technologies", "doi": "10.1007/s10639-024-13146-4"},
+  {"id": "id35", "categoria": "Estilos de Aprendizaje", "subcategoria": "LSI Kolb validación", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 0, "pais": "Brasil", "seminal": false, "titulo": "Is active learning being promoted in higher education? Reflections and concerns based on the characterization of pedagogical practices at a Portuguese polytechnic institute", "autores": "Franco, Amanda; Figueiredo, Maria", "revista": "Revista Brasileira de Educacao", "doi": "10.1590/S1413-24782025300013"},
+  {"id": "id36", "categoria": "Motivación Intrínseca", "subcategoria": "Entornos activos", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 1, "pais": "EE.UU.", "seminal": false, "titulo": "Increasing Independent and Active Learning through the Peer Lesson Strategy", "autores": "Indriayu, Mintasih", "revista": "Educational Process: International Journal", "doi": "10.22521/edupij.2025.18.444"},
+  {"id": "id37", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Diseño de competencias", "anio": 2025, "rol": "core", "ipd": 1, "pais": "Indonesia", "seminal": false, "titulo": "The effect of constructivist learning and project-based learning model on students’ entrepreneurial competence in higher education", "autores": "Wiyono, Bambang Budi; Imron, Ali; Sumarsono, Raden Bambang; Musa, Khalip; Binti Mohd. Saat, Rohaida", "revista": "Cogent Education", "doi": "10.1080/2331186X.2025.2557606"},
+  {"id": "id38", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Design, implementation, and student feedback on a numerical-themed escape room for a data analytics subject", "autores": "Lim, Iris; Gepp, Adrian", "revista": "Interactive Technology and Smart Education", "doi": "10.1108/ITSE-01-2025-0024"},
+  {"id": "id39", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Critical and creative approaches to teaching and learning about complex issues in the digital world", "autores": "Raphael, Jo; Araki, Naoko; Domenach, Florent", "revista": "Pedagogy, Culture and Society", "doi": "10.1080/14681366.2025.2520910"},
+  {"id": "id40", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Digital transformation, entrepreneurial competence, and future job prospects in engineering education", "autores": "Panxhi, Marius; Thanasi-Boçe, Marsela; Hoxha, Julian", "revista": "Cogent Education", "doi": "10.1080/2331186X.2025.2526429"},
+  {"id": "id41", "categoria": "Motivación Intrínseca", "subcategoria": "Entornos activos", "enfoque": "Educación inclusiva y equidad", "anio": 2025, "rol": "core", "ipd": 3, "pais": "Perú", "seminal": false, "titulo": "From theory to practice: lessons from transformative learning through a net-zero design competition", "autores": "Mehmood, Abid; Cheema, Abdur Rehman; Salam, Madiha; Ahmed, Saeed Ud Din; Moghayedi, Alireza; Vassilev, Vasilena; Aburamadan, Rania", "revista": "Development in Practice", "doi": "10.1080/09614524.2025.2520301"},
+  {"id": "id42", "categoria": "Estilos de Aprendizaje", "subcategoria": "Aprendizaje experiencial", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Acquisition of transversal competencies through a project-based learning model for computer systems engineering students", "autores": "Noguez, Julieta; Ortega Gutiérrez, Enedina; Neri, Luis; Rubio, Julio E.", "revista": "Frontiers in Education", "doi": "10.3389/feduc.2025.1541117"},
+  {"id": "id43", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Educación inclusiva y equidad", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Envisioning the Future of Creative Thinking Assessment", "autores": "Benedek, Mathias; Beaty, Roger E.", "revista": "Journal of Creative Behavior", "doi": "10.1002/jocb.70036"},
+  {"id": "id44", "categoria": "Equidad e Inclusión", "subcategoria": "DUA / UDL", "enfoque": "Educación inclusiva y equidad", "anio": 2020, "rol": "core", "ipd": 1, "pais": "Sudáfrica", "seminal": false, "titulo": "Universal design for learning in inclusive education policy in South Africa", "autores": "McKenzie, Judith A.; Dalton, Elizabeth M.", "revista": "African Journal of Disability", "doi": "10.4102/AJOD.V9I0.776"},
+  {"id": "id45", "categoria": "Equidad e Inclusión", "subcategoria": "DUA / UDL", "enfoque": "Educación inclusiva y equidad", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Designing Inclusive and Adaptive Content in Moodle: A Framework and a Case Study from Jordanian Higher Education", "autores": "Al-Qora’n, Lamis F.; Nganji, Julius T.; Alsuhimat, Fadi M.", "revista": "Multimodal Technologies and Interaction", "doi": "10.3390/mti9060058"},
+  {"id": "id46", "categoria": "Competencias Creativas", "subcategoria": "Intervenciones activas", "enfoque": "Diseño de competencias", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Creativity-Fostering Teacher Behaviors in Higher Education: A Transdisciplinary Systematic Literature Review", "autores": "Brauer, Rene; Ormiston, Jarrod; Beausaert, Simon", "revista": "Review of Educational Research", "doi": "10.3102/00346543241258226"},
+  {"id": "id47", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Educación inclusiva y equidad", "anio": 2025, "rol": "core", "ipd": 1, "pais": "EE.UU.", "seminal": false, "titulo": "Student perspectives on creative pedagogy: Considerations for the Age of AI", "autores": "Habib, Sabrina; Vogel, Thomas; Thorne, Evelyn", "revista": "Thinking Skills and Creativity", "doi": "10.1016/j.tsc.2025.101767"},
+  {"id": "id48", "categoria": "Equidad e Inclusión", "subcategoria": "DUA / UDL", "enfoque": "Educación inclusiva y equidad", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Developing Inclusive Educators: Analyzing the Effectiveness of a Short-Term Technical Assistance Model for Best Practices", "autores": "Hogan, Joseph A.; Montalbano, Cristin; Coviello, James; McQueston, Jessica; Kirby, Moira; Koo, Bon June; Nissley-Tsiopinis, Jenelle; Jutcovich, Sara; Lang, Julie", "revista": "Education Sciences", "doi": "10.3390/educsci15050578"},
+  {"id": "id49", "categoria": "Equidad e Inclusión", "subcategoria": "DUA / UDL", "enfoque": "Educación inclusiva y equidad", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Engineering education for inclusion: developing transversal and disciplinary competencies with maker projects", "autores": "Reynaga-Peña, Cristina G.; Aguilar-Mejía, José Rafael; Santillán-Rosas, Irais Monserrat; Tamayo-Preval, Dayannis; Torres Sánchez, Patricia; Olais-Govea, José Manuel", "revista": "European Journal of Engineering Education", "doi": "10.1080/03043797.2025.2502470"},
+  {"id": "id50", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Educación inclusiva y equidad", "anio": 2025, "rol": "core", "ipd": 1, "pais": "EE.UU.", "seminal": false, "titulo": "Validating a creative teaching inventory: A mixed method approach to construct validity", "autores": "Kettler, Todd; Ruiz Buentello, Beatrice; Gunel, Nilay Ayse; Chance, Madelyn; Sanguras, Laila Y.", "revista": "Methods in Psychology", "doi": "10.1016/j.metip.2025.100207"},
+  {"id": "id51", "categoria": "Equidad e Inclusión", "subcategoria": "DUA / UDL", "enfoque": "Educación inclusiva y equidad", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Universal Design for Learning (UDL) in simulation-based health professions education", "autores": "Doyle, Andrea J.; O’Toole, Michelle; Cassidy, Dara; Condron, Claire M.", "revista": "Advances in Simulation", "doi": "10.1186/s41077-025-00361-3"},
+  {"id": "id52", "categoria": "Competencias Creativas", "subcategoria": "Pensamiento divergente", "enfoque": "Diseño de competencias", "anio": 2025, "rol": "core", "ipd": 1, "pais": "Reino Unido", "seminal": false, "titulo": "Creative minds, equal ground: no socioeconomic gaps in UK children's divergent and convergent thinking", "autores": "Rawlings, Bruce S.; Basu, Ankita; Di Bernardo, Adriana; Craton, Will; Edmonds, Katie; Foulkes, Elissa; Greenwood, Holly; Johnstone, Emily; Keag, Susannah; Shen, Mengyuan; Vella, Ella Rose; Wilks, Charlotte E.H.; Roome, Hannah E.", "revista": "Acta Psychologica", "doi": "10.1016/j.actpsy.2025.105811"},
+  {"id": "id53", "categoria": "Estilos de Aprendizaje", "subcategoria": "LSI Kolb validación", "enfoque": "Innovación pedagógica", "anio": 2025, "rol": "ctx", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Investigating creativity and learning style preferences in anesthesia students", "autores": "Sangi, Siavash; Kiaei, Mehrdad Mesbah; Saie, Azam; Aligholizadeh, Maryam; Dolati, Azeen; Aligholizadeh, Melika", "revista": "Journal of Education and Health Promotion", "doi": "10.4103/jehp.jehp_1355_24"},
+  {"id": "id54", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Educación inclusiva y equidad", "anio": 2024, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Development of Educational Video Capsules for Active Learning in Environmental Sciences through Universal Design for Learning", "autores": "Navarro, Nuria; Corrales, Patricia; Vila-Bedmar, Rocio; González-Montesino, Rayco H.; de Luis, Oscar; Espada-Chavarria, Rosa", "revista": "Education Sciences", "doi": "10.3390/educsci14080826"},
+  {"id": "id55", "categoria": "Equidad e Inclusión", "subcategoria": "DUA / UDL", "enfoque": "Educación inclusiva y equidad", "anio": 2025, "rol": "core", "ipd": 0, "pais": "No determinado", "seminal": false, "titulo": "A Proposal of Integration of Universal Design for Learning and Didactic Suitability Criteria", "autores": "Sánchez, Alicia; Ledezma, Carlos; Font, Vicenç", "revista": "Education Sciences", "doi": "10.3390/educsci15070909"},
+  {"id": "id56", "categoria": "Competencias Creativas", "subcategoria": "Pensamiento divergente", "enfoque": "Salud mental y bienestar", "anio": 2024, "rol": "ctx", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "The Bidirectional Relationship between Meta-Creativity and Academic Performance in University Students", "autores": "Villalustre, Lourdes; Cueli, Marisol; Zarzuelo, Daniel", "revista": "Education Sciences", "doi": "10.3390/educsci14030252"},
+  {"id": "id57", "categoria": "Equidad e Inclusión", "subcategoria": "DUA / UDL", "enfoque": "Educación inclusiva y equidad", "anio": 2024, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Making Computer Science Accessible through Universal Design for Learning in Inclusive Education", "autores": "Salgarayeva, Gulnaz; Makhanova, Aigul", "revista": "International Journal of Engineering Pedagogy", "doi": "10.3991/ijep.v14i5.48811"},
+  {"id": "id58", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Diseño de competencias", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "The Impact of Critical, Creative, Metacognitive, and Empathic Thinking Skills on High and Low Academic Achievements of Pre-Service Teachers", "autores": "Kumandaş-Öztürk, Hatice; Ulu-Kalın, Özlem", "revista": "Journal of Intelligence", "doi": "10.3390/jintelligence13040050"},
+  {"id": "id59", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Diseño de competencias", "anio": 2025, "rol": "core", "ipd": 1, "pais": "Indonesia", "seminal": false, "titulo": "The Role of Blended Learning and Creative Problem-Solving in Scientific Article Writing: A Case Study in Higher Education", "autores": "Oktavia, Yunisa; Atmazaki, Atmazaki; Zaim, Muhammad; Husda, Nur Elfi; Ramadhan, Syahrul; Setiawan, Arif", "revista": "TEM Journal", "doi": "10.18421/TEM142-45"},
+  {"id": "id60", "categoria": "Equidad e Inclusión", "subcategoria": "DUA / UDL", "enfoque": "Educación inclusiva y equidad", "anio": 2024, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "I can be a “normal” student: the role of lecture capture in supporting disabled and neurodivergent students’ participation in higher education", "autores": "Horlin, Chiara; Hronska, Barbora; Nordmann, Emily", "revista": "Higher Education", "doi": "10.1007/s10734-024-01201-5"},
+  {"id": "id61", "categoria": "Equidad e Inclusión", "subcategoria": "DUA / UDL", "enfoque": "Educación inclusiva y equidad", "anio": 2025, "rol": "core", "ipd": 1, "pais": "EE.UU.", "seminal": false, "titulo": "Considering the sensory and social needs of disabled students in higher education: A call to return to the roots of universal design", "autores": "Creaven, Ann Marie", "revista": "Policy Futures in Education", "doi": "10.1177/14782103241240808"},
+  {"id": "id62", "categoria": "Equidad e Inclusión", "subcategoria": "DUA / UDL", "enfoque": "Educación inclusiva y equidad", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Care does not just belong at home: inclusion in doctoral supervision for a student with traumatic brain injury", "autores": "Shiels, Teresa; Kenny, Neil; Oppong, Seth; Shiels, Roy; Mannix-McNamara, Patricia", "revista": "Disability and Society", "doi": "10.1080/09687599.2023.2295797"},
+  {"id": "id63", "categoria": "Estilos de Aprendizaje", "subcategoria": "Aprendizaje experiencial", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 1, "pais": "India", "seminal": false, "titulo": "Stakeholder perspectives on integrating Ayurveda and Indian Indigenous Knowledge Systems into higher education: An exploratory study", "autores": "Moitra, Panchali; Madan, Jagmeet", "revista": "Social Sciences and Humanities Open", "doi": "10.1016/j.ssaho.2025.101453"},
+  {"id": "id64", "categoria": "Equidad e Inclusión", "subcategoria": "DUA / UDL", "enfoque": "Educación inclusiva y equidad", "anio": 2025, "rol": "core", "ipd": 2, "pais": "Perú", "seminal": false, "titulo": "Art, music, and play as a teaching aid_ applying creative uses of Universal Design for Learning in a prison science class", "autores": "Heron, Philip J.; Crameri, Fabio; Canaletti, Elisabetta Febe; Harrison, Dalton; Hashemi, Sara; Leigh, Phoenix; Narayan, Sophia; Osowski, Kiona; Rantanen, Rosa; Williams, James A.", "revista": "Frontiers in Education", "doi": "10.3389/feduc.2025.1524007"},
+  {"id": "id65", "categoria": "Equidad e Inclusión", "subcategoria": "DUA / UDL", "enfoque": "Educación inclusiva y equidad", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "“Interactive lessons are great, but too much is too much”: Hearing out neurodivergent students, Universal Design for Learning and the case for integrating more anonymous technology in higher education", "autores": "Durgungoz, Fatma Canan; Durgungoz, Ahmet", "revista": "Higher Education", "doi": "10.1007/s10734-024-01389-6"},
+  {"id": "id66", "categoria": "Equidad e Inclusión", "subcategoria": "DUA / UDL", "enfoque": "Educación inclusiva y equidad", "anio": 2025, "rol": "core", "ipd": 1, "pais": "España", "seminal": false, "titulo": "Trainee teachers encountering neurodiversity: An analysis of the context, commitment and future direction of the Universal Design for Learning (UDL)", "autores": "Rodríguez, Matilde Peinado", "revista": "Educar", "doi": "10.5565/rev/educar.2066"},
+  {"id": "id67", "categoria": "Estilos de Aprendizaje", "subcategoria": "Aprendizaje experiencial", "enfoque": "Aprendizaje centrado", "anio": 2017, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Experiential Learning Theory as a Guide for Experiential Educators in Higher Education", "autores": "Kolb, Alice Y; Kolb, David A", "revista": "Experiential Learning & Teaching in Higher Education", "doi": ""},
+  {"id": "id68", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Development of extended reality projects: the role of project-based experiential learning in fostering student engagement", "autores": "Hamidani, Khadija; Neo, Tse Kian; Perumal, Vimala; Amphawan, Angela", "revista": "Cogent Education", "doi": "10.1080/2331186X.2025.2506872"},
+  {"id": "id69", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Diseño de competencias", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Using technology in instruction to increase innovative mindset and behavior: Lens from higher education learners in science and ICT", "autores": "Verdeflor, Richard N.; Dellosa, Rhea V.; Ventures, Rodel R.; Bordios, Abegail G.; Sequito, Andres Iii B.; Mujeres, Princess Claubette R.", "revista": "Environment and Social Psychology", "doi": "10.59429/esp.v10i4.3266"},
+  {"id": "id70", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 1, "pais": "EE.UU.", "seminal": false, "titulo": "Integrating project-based blended learning and design thinking to enhance creativity and openness to experience", "autores": "Wang, Xiaoqing; Ratanaolarn, Thanin; Sitthiworachart, Jirarat", "revista": "Cogent Education", "doi": "10.1080/2331186X.2025.2500760"},
+  {"id": "id71", "categoria": "Equidad e Inclusión", "subcategoria": "DUA / UDL", "enfoque": "Educación inclusiva y equidad", "anio": 2021, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Twelve tips for designing an inclusive curriculum in medical education using Universal Design for Learning (UDL) principles", "autores": "Luke, Karl", "revista": "MedEdPublish", "doi": "10.15694/mep.2021.000118.1"},
+  {"id": "id72", "categoria": "Equidad e Inclusión", "subcategoria": "Equidad creativa NEE", "enfoque": "Educación inclusiva y equidad", "anio": 2022, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Framework for inclusive design: an interdisciplinary, experiential learning approach in engineering education", "autores": "Garay-Rondero, Claudia Lizette; Caratozzolo, Patricia; Membrillo-Hernandez, Jorge; Busciantella-Ricci, Daniele", "revista": "IEEE Global Engineering Education Conference, EDUCON", "doi": "10.1109/EDUCON52537.2022.9766517"},
+  {"id": "id73", "categoria": "Equidad e Inclusión", "subcategoria": "DUA / UDL", "enfoque": "Educación inclusiva y equidad", "anio": 2023, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Analysing Italian Inclusive Education Practices in Relation to Universal Design for Learning Principles", "autores": "Pagliara, Silvio Marcello; Sanchez Utge, Marta; Bonavolontà, Gianmarco; Mura, Antonello", "revista": "", "doi": "10.3233/SHTI230670"},
+  {"id": "id74", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "‘Design justice’ and transformative pedagogy: Experiments in globally connected learning with the global classroom for democracy innovation", "autores": "Wingfield, Matthew; Carson, Jesi; Mujulizi, Mukisa; Adamovic, Marco; Piper, Laurence; von Lieres, Bettina; Westin Lundqvist, Wilma", "revista": "Journal of Curriculum and Pedagogy", "doi": "10.1080/15505170.2025.2478586"},
+  {"id": "id75", "categoria": "Estilos de Aprendizaje", "subcategoria": "LSI Kolb validación", "enfoque": "Diseño de competencias", "anio": 2024, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Investigating the Influence of Kolb's Learning Cycle Embedded in\nConversational Agents on Learning Outcomes", "autores": "Becker, Alexander; Wambsganss, Thiemo", "revista": "", "doi": ""},
+  {"id": "id76", "categoria": "Motivación Intrínseca", "subcategoria": "Entornos activos", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 1, "pais": "EE.UU.", "seminal": false, "titulo": "Beyond the enclosure: evaluating volunteer satisfaction and engagement in Zoo Negara’s KeeperKu programme", "autores": "Salleh, Sharifah Nur Amalina Syed; Salim, Linda; Omar, Junaidi", "revista": "Discover Global Society", "doi": "10.1007/s44282-025-00318-x"},
+  {"id": "id77", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 1, "pais": "EE.UU.", "seminal": false, "titulo": "Creative Pragmatics for Active Learning in STEM Education", "autores": "Svabo, Connie; Shanks, Michael; Zhou, Chunfang; Carleton, Tamara; Characiejiene, Gabriele", "revista": "Contributions from Science Education Research", "doi": "10.1007/978-3-031-78720-1_1"},
+  {"id": "id78", "categoria": "Equidad e Inclusión", "subcategoria": "DUA / UDL", "enfoque": "Educación inclusiva y equidad", "anio": 2024, "rol": "core", "ipd": 1, "pais": "Alemania", "seminal": false, "titulo": "Sensitize and Qualify University Teachers for Digital Accessibility", "autores": "Kuhlmann, Judith; Althoff, Kim Helen; Kamin, Anna Maria; Johannfunke, Michael", "revista": "Communications in Computer and Information Science", "doi": "10.1007/978-3-031-61947-2_8"},
+  {"id": "id79", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Educación inclusiva y equidad", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Promoting intergenerational learning in higher education: participants’ perspectives on co-management and project-based learning", "autores": "Schiller, Emese; Dorner, Helga; Gulyás, Barnabás; Kovács, Zsuzsa; Kamanová, Lenka; Pevná, Kateřina; Koludrović, Morana; Ćosić, Ana; Jelaska, Filipa", "revista": "International Journal of Lifelong Education", "doi": "10.1080/02601370.2024.2422295"},
+  {"id": "id80", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Fostering creative thinking through gamified intercultural communication: innovative pedagogical strategies in higher education English programs", "autores": "Li, Ning", "revista": "Cogent Education", "doi": "10.1080/2331186X.2025.2489271"},
+  {"id": "id81", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Critical design futures thinking and GenerativeAI: a Foresight 3.0 approach in higher education to design preferred futures for the industry", "autores": "Patel, Nadya Shaznay; Lim, Jawn Tze hin", "revista": "Foresight", "doi": "10.1108/FS-11-2023-0228"},
+  {"id": "id82", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Diseño de competencias", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "The Importance of the University Environment in Shaping Competences Relating to Sustainable Development Among Geography Students in Poland and Czechia", "autores": "Cichoń, Małgorzata; Baarová, Barbara", "revista": "Key Challenges in Geography", "doi": "10.1007/978-3-031-81268-2_8"},
+  {"id": "id83", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Educación inclusiva y equidad", "anio": 2025, "rol": "core", "ipd": 1, "pais": "España", "seminal": false, "titulo": "Design thinking as an active teaching methodology in higher education: a systematic review", "autores": "Alvarado, Luis Felipe", "revista": "Frontiers in Education", "doi": "10.3389/feduc.2025.1462938"},
+  {"id": "id84", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Aprendizaje centrado", "anio": 2025, "rol": "core", "ipd": 1, "pais": "Colombia", "seminal": false, "titulo": "Challenge-based learning and design thinking in higher education: Institutional strategies for linking experiential learning, innovation, and academic performance", "autores": "Romero Caballero, Samara; Canquiz Rincón, Liliana; Rodríguez Toscano, Andrés; Valencia Pérez, Alejandro; Moreno Gómez, Gloria", "revista": "Innovations in Education and Teaching International", "doi": "10.1080/14703297.2024.2326191"},
+  {"id": "id85", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Diseño de competencias", "anio": 2025, "rol": "core", "ipd": 1, "pais": "EE.UU.", "seminal": false, "titulo": "Design and implementation of Math City: An inquiry-based metaverse platform for mathematics education", "autores": "Singh, Manpreet; Sun, Daner; Yang, Yin", "revista": "Computers and Education: Artificial Intelligence", "doi": "10.1016/j.caeai.2025.100462"},
+  {"id": "id86", "categoria": "Equidad e Inclusión", "subcategoria": "DUA / UDL", "enfoque": "Educación inclusiva y equidad", "anio": 2022, "rol": "core", "ipd": 1, "pais": "EE.UU.", "seminal": false, "titulo": "Universal Design for Learning in Deaf Education Contexts: A Scoping Review", "autores": "Brandt, Sarah E.; Szarkowski, Amy", "revista": "American Annals of the Deaf", "doi": "10.1353/aad.2022.0045"},
+  {"id": "id87", "categoria": "Equidad e Inclusión", "subcategoria": "Equidad creativa NEE", "enfoque": "Educación inclusiva y equidad", "anio": 2024, "rol": "core", "ipd": 1, "pais": "Australia", "seminal": false, "titulo": "‘It’s a symbolic violence’: Autistic people’s experiences of discrimination at universities in Australia", "autores": "Tan, Diana Weiting; Rabuka, Marion; Haar, Tori; Pellicano, Elizabeth", "revista": "Autism", "doi": "10.1177/13623613231219744"},
+  {"id": "id88", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Diseño de competencias", "anio": 2022, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Pensamiento Creativo", "autores": "PISA", "revista": "MINEDU", "doi": ""},
+  {"id": "id89", "categoria": "Equidad e Inclusión", "subcategoria": "DUA / UDL", "enfoque": "Educación inclusiva y equidad", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Examining neurodiversity and student resources in an engineering universal design learning context", "autores": "Taylor, Christa L.; Jang, Shinae; Motaref, Sarira; Roy, Manish; Chrysochoou, Maria; Zaghi, Arash Esmaili", "revista": "Frontiers in Education", "doi": "10.3389/feduc.2025.1654115"},
+  {"id": "id90", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Innovación pedagógica", "anio": 2016, "rol": "ctx", "ipd": 1, "pais": "Perú", "seminal": false, "titulo": "Taxonomías sobre creatividad", "autores": "López, Agustín Tristán; González, Liliana Mendoza", "revista": "Revista de Psicologia (Peru)", "doi": "10.18800/psico.201601.006"},
+  {"id": "id91", "categoria": "Estilos de Aprendizaje", "subcategoria": "LSI Kolb validación", "enfoque": "Aprendizaje centrado", "anio": 0, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Experiential Learning Theory: A Dynamic, Holistic Approach to Management Learning, Education and Development", "autores": "Kolb, Alice Y; Kolb, David A", "revista": "", "doi": ""},
+  {"id": "id92", "categoria": "Equidad e Inclusión", "subcategoria": "DUA / UDL", "enfoque": "Educación inclusiva y equidad", "anio": 2021, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "A Comprehensive Guide to Applying Universal Design for Learning A collection of three UDL workbooks", "autores": "Takacs, Seanna; Zhang, Junsong; Lee, Helen; Truong, Lynn; Smulders, David; Victoria, Bccampus", "revista": "", "doi": ""},
+  {"id": "id93", "categoria": "Estilos de Aprendizaje", "subcategoria": "LSI Kolb validación", "enfoque": "Diseño de competencias", "anio": 2024, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Association for Information Systems Association for Information Systems Investigating the Influence of Kolb's Learning Cycle Embedded in Investigating the Influence of Kolb's Learning Cycle Embedded in Conversational Agents on Learning Outcomes Conversational Agents on Learning Outcomes", "autores": "Becker, Alexander; Wambsganss, Thiemo", "revista": "", "doi": ""},
+  {"id": "id94", "categoria": "Equidad e Inclusión", "subcategoria": "DUA / UDL", "enfoque": "Educación inclusiva y equidad", "anio": 2018, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "UDL and the Learning Brain", "autores": "", "revista": "", "doi": ""},
+  {"id": "id95", "categoria": "Equidad e Inclusión", "subcategoria": "DUA / UDL", "enfoque": "Educación inclusiva y equidad", "anio": 0, "rol": "core", "ipd": 1, "pais": "Perú", "seminal": false, "titulo": "PRÁCTICAS EDUCATIVAS INCLUSIVAS: DISEÑO UNIVERSAL PARA EL APRENDIZAJE Unidad 1", "autores": "", "revista": "", "doi": ""},
+  {"id": "id96", "categoria": "Equidad e Inclusión", "subcategoria": "DUA / UDL", "enfoque": "Educación inclusiva y equidad", "anio": 2016, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Universal Design for Learning", "autores": "", "revista": "", "doi": ""},
+  {"id": "id97", "categoria": "Estilos de Aprendizaje", "subcategoria": "LSI Kolb validación", "enfoque": "Educación inclusiva y equidad", "anio": 2023, "rol": "core", "ipd": 2, "pais": "Chile", "seminal": false, "titulo": "Distributed leadership practices in vocational education and training: New ways of learning, teaching and working", "autores": "Ahumada Figueroa, Luis; Castro, Soledad Castro; Cabrera, Oscar Maureira; Pino-Yancovic, Mauricio", "revista": "Psicoperspectivas", "doi": "10.5027/psicoperspectivas-Vol22-Issue3-fulltext-2949"},
+  {"id": "id98", "categoria": "Bienestar Psicosocial", "subcategoria": "Pertenencia / seguridad grupal", "enfoque": "Salud mental y bienestar", "anio": 1999, "rol": "ctx", "ipd": 1, "pais": "No determinado", "seminal": true, "titulo": "Psychological Safety and Learning Behavior in Work Teams", "autores": "Edmondson, Amy", "revista": "Administrative Science Quarterly", "doi": "10.2307/2666999"},
+  {"id": "id99", "categoria": "Bienestar Psicosocial", "subcategoria": "Pertenencia / seguridad grupal", "enfoque": "Evaluación y psicometría", "anio": 1993, "rol": "ctx", "ipd": 0, "pais": "No determinado", "seminal": true, "titulo": "The psychological sense of school membership among adolescents: Scale development and educational correlates.", "autores": "Goodenow, Carol", "revista": "", "doi": ""},
+  {"id": "id100", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Innovación pedagógica", "anio": 1988, "rol": "ctx", "ipd": 1, "pais": "No determinado", "seminal": true, "titulo": "Structure of the torrance tests of creative thinking", "autores": "Heausler, Nancy L.; Thompson, Bruce", "revista": "Educational and Psychological Measurement", "doi": "10.1177/0013164488482021"},
+  {"id": "id101", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Innovación pedagógica", "anio": 2011, "rol": "ctx", "ipd": 1, "pais": "No determinado", "seminal": true, "titulo": "The Creativity Crisis: The Decrease in Creative Thinking Scores on the Torrance Tests of Creative Thinking", "autores": "Kim, Kyung Hee", "revista": "Creativity Research Journal", "doi": "10.1080/10400419.2011.627805"},
+  {"id": "id102", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Innovación pedagógica", "anio": 2016, "rol": "ctx", "ipd": 1, "pais": "Turquía", "seminal": false, "titulo": "Assessment of Creative Thinking Across Cultures Using the Torrance Tests of Creative Thinking (TTCT): Translation and Validity Issues", "autores": "Yarbrough, Nükhet D.", "revista": "Creativity Research Journal", "doi": "10.1080/10400419.2016.1162571"},
+  {"id": "id103", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Evaluación y psicometría", "anio": 2021, "rol": "ctx", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Torrance test of creative thinking-verbal, Arabic version: Measurement invariance and latent mean differences across gender, year of study, and academic major", "autores": "Said-Metwaly, Sameh; Van den Noortgate, Wim; Barbot, Baptiste", "revista": "Thinking Skills and Creativity", "doi": "10.1016/j.tsc.2020.100768"},
+  {"id": "id104", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Evaluación y psicometría", "anio": 2020, "rol": "ctx", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "The factor structure of the Verbal Torrance Test of Creative Thinking in an Arabic context: Classical test theory and multidimensional item response theory analyses", "autores": "Said-Metwaly, Sameh; Kyndt, Eva; Van den Noortgate, Wim", "revista": "Thinking Skills and Creativity", "doi": "10.1016/j.tsc.2019.100609"},
+  {"id": "id105", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Innovación pedagógica", "anio": 2020, "rol": "ctx", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Divergent Thinking: The Role of Decision-Making Styles", "autores": "Palmiero, Massimiliano; Nori, Raffaella; Piccardi, Laura; D’Amico, Simonetta", "revista": "Creativity Research Journal", "doi": "10.1080/10400419.2020.1817700"},
+  {"id": "id106", "categoria": "Competencias Creativas", "subcategoria": "Pensamiento divergente", "enfoque": "Evaluación y psicometría", "anio": 2018, "rol": "ctx", "ipd": 0, "pais": "No determinado", "seminal": false, "titulo": "A comprehensive method for the measurement of everyday creativity", "autores": "Fürst, Guillaume; Grin, François", "revista": "Thinking Skills and Creativity", "doi": "10.1016/j.tsc.2018.03.007"},
+  {"id": "id107", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Evaluación y psicometría", "anio": 2021, "rol": "ctx", "ipd": 0, "pais": "No determinado", "seminal": false, "titulo": "Assessing the Universality of the Zero Originality Lists of the Torrance Tests of Creative Thinking (TTCT)-Figural: An Examination With African American College Students", "autores": "Acar, Selcuk; Branch, Marcus J.; Burnett, Cyndi; Cabra, John F.", "revista": "Gifted Child Quarterly", "doi": "10.1177/00169862211012964"},
+  {"id": "id108", "categoria": "Bienestar Psicosocial", "subcategoria": "Pertenencia / seguridad grupal", "enfoque": "Educación inclusiva y equidad", "anio": 2009, "rol": "core", "ipd": 1, "pais": "EE.UU.", "seminal": true, "titulo": "Sense of Belonging and Persistence in White and African American First-Year Students", "autores": "Hausmann, Leslie R. M.; Ye, Feifei; Schofield, Janet Ward; Woods, Rochelle L.", "revista": "Research in Higher Education", "doi": "10.1007/s11162-009-9137-8"},
+  {"id": "id109", "categoria": "Competencias Creativas", "subcategoria": "Pensamiento divergente", "enfoque": "Diseño de competencias", "anio": 2025, "rol": "core", "ipd": 1, "pais": "EE.UU.", "seminal": false, "titulo": "AI as a creative partner: a PRISMA review of AI’s role in supporting creativity in education", "autores": "Urmeneta, Alex; Romero, Margarida", "revista": "Frontiers in Education", "doi": "10.3389/feduc.2025.1602151"},
+  {"id": "id110", "categoria": "Competencias Creativas", "subcategoria": "Pensamiento divergente", "enfoque": "Innovación pedagógica", "anio": 2025, "rol": "ctx", "ipd": 1, "pais": "EE.UU.", "seminal": false, "titulo": "Generative Artificial Intelligence as a Catalyst for Change in Higher Education Art Study Programs", "autores": "Ansone, Anna; Zālīte-Supe, Zinta; Daniela, Linda", "revista": "Computers", "doi": "10.3390/computers14040154"},
+  {"id": "id111", "categoria": "Competencias Creativas", "subcategoria": "Pensamiento divergente", "enfoque": "Motivación y autorregulación", "anio": 2026, "rol": "ctx", "ipd": 1, "pais": "EE.UU.", "seminal": false, "titulo": "Evaluating AI-assisted creative ideation: A crossover study in higher education", "autores": "Baltà-Salvador, Rosó; Brasó-Vives, Enric; Peña, Marta", "revista": "Thinking Skills and Creativity", "doi": "10.1016/j.tsc.2025.101958"},
+  {"id": "id112", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Salud mental y bienestar", "anio": 2024, "rol": "ctx", "ipd": 1, "pais": "China", "seminal": false, "titulo": "The influence of generative artificial intelligence on creative cognition of design students: a chain mediation model of self-efficacy and anxiety", "autores": "Hwang, Younjung; Wu, Yi", "revista": "Frontiers in Psychology", "doi": "10.3389/fpsyg.2024.1455015"},
+  {"id": "id113", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Diseño de competencias", "anio": 2025, "rol": "core", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Graphic Design Education in the Era of Text-to-Image Generation: Transitioning to Contents Creator", "autores": "Hwang, Younjung; Wu, Yi", "revista": "International Journal of Art and Design Education", "doi": "10.1111/jade.12558"},
+  {"id": "id114", "categoria": "Competencias Creativas", "subcategoria": "Creatividad en diseño", "enfoque": "Innovación pedagógica", "anio": 2023, "rol": "ctx", "ipd": 1, "pais": "No determinado", "seminal": false, "titulo": "Comparative analysis of neural networks Midjourney, Stable Diffusion, and DALL-E and ways of their implementation in the educational process of students of design specialities", "autores": "Derevyanko, Nataliya; Zalevska, Olena", "revista": "Scientific Bulletin of Mukachevo State University Series “Pedagogy and Psychology”", "doi": "10.52534/msu-pp3.2023.36"},
+  {"id": "id115", "categoria": "Competencias Creativas", "subcategoria": "TTCT / psicometría", "enfoque": "Diseño de competencias", "anio": 0, "rol": "core", "ipd": 0, "pais": "No determinado", "seminal": false, "titulo": "Exploring the Adoption of Generative Artificial Intelligence by TVET Students: A UTAUT Analysis of Perceptions, Benefits, and Implementation Challenges", "autores": "Tajudin Baharin, Ahmad; Sahadun, Nur Afiqah; Ramli, Syazwani; Azlin Liyana Redzuan, Nurul", "revista": "Journal of Information Systems Engineering and Management", "doi": ""},
+  {"id": "id116", "categoria": "Competencias Creativas", "subcategoria": "Pensamiento divergente", "enfoque": "Innovación pedagógica", "anio": 2023, "rol": "ctx", "ipd": 1, "pais": "EE.UU.", "seminal": false, "titulo": "Using Text-to-Image Generation for Architectural Design Ideation", "autores": "Paananen, Ville; Oppenlaender, Jonas; Visuri, Aku", "revista": "", "doi": "10.1177/14780771231222783"},
+  {"id": "id117", "categoria": "Motivación Intrínseca", "subcategoria": "IMI / SDT validación", "enfoque": "Motivación y autorregulación", "anio": 1986, "rol": "ctx", "ipd": 0, "pais": "No determinado", "seminal": true, "titulo": "Children's Academic Intrinsic Motivation Inventory : (CAIMI)", "autores": "Gottfried, Adele Eskeles; Lutz, FL", "revista": "", "doi": ""},
+  {"id": "id118", "categoria": "Bienestar Psicosocial", "subcategoria": "WEMWBS / escalas", "enfoque": "Salud mental y bienestar", "anio": 2007, "rol": "ctx", "ipd": 0, "pais": "Reino Unido", "seminal": true, "titulo": "The Warwick-Dinburgh mental well-being scale (WEMWBS): Development and UK validation", "autores": "Tennant, Ruth; Hiller, Louise; Fishwick, Ruth; Platt, Stephen; Joseph, Stephen; Weich, Scott; Parkinson, Jane; Secker, Jenny; Stewart-Brown, Sarah", "revista": "Health and Quality of Life Outcomes", "doi": "10.1186/1477-7525-5-63"},
+  {"id": "id119", "categoria": "Bienestar Psicosocial", "subcategoria": "WEMWBS / escalas", "enfoque": "Salud mental y bienestar", "anio": 2018, "rol": "ctx", "ipd": 0, "pais": "No determinado", "seminal": false, "titulo": "Validation of two versions of the Warwick-Edinburgh Mental Well-Being Scale among Norwegian adolescents", "autores": "Ringdal, Regine; Bradley Eilertsen, Mary Elizabeth; Bjørnsen, Hanne Nissen; Espnes, Geir Arild; Moksnes, Unni Karin", "revista": "Scandinavian Journal of Public Health", "doi": "10.1177/1403494817735391"}
+];
+
+/* =========================================================================
+   GLOBAL STATE
+   ========================================================================= */
+let activeFilter = null;
+let sortCol = null;
+let sortDir = 'asc';
+let chartCat = null;
+let chartEnf = null;
+let chartVenn = null;
+
+/* =========================================================================
+   HELPERS
+   ========================================================================= */
+function getFiltered() {
+  return REFS.filter(r => !activeFilter || r.categoria === activeFilter);
+}
+function getStatRefs() {
+  // exclude comp for stat calculations
+  return REFS.filter(r => r.rol !== 'comp');
+}
+function getFilteredStat() {
+  return getStatRefs().filter(r => !activeFilter || r.categoria === activeFilter);
+}
+function semaColor(count, threshold) {
+  if (count > 5) return 'verde';
+  if (count >= 3) return 'ambar';
+  return 'rojo';
+}
+function semaLabel(count) {
+  if (count > 5) return 'Cubierto';
+  if (count >= 3) return 'Parcial';
+  return 'Vacío';
+}
+function cellClass(n) {
+  if (n === 0) return 'c0';
+  if (n <= 2) return 'c-lo';
+  if (n <= 5) return 'c-md';
+  return 'c-hi';
+}
+
+/* =========================================================================
+   INITIALIZATION
+   ========================================================================= */
+document.addEventListener('DOMContentLoaded', () => {
+  buildFilters();
+  render();
+  buildStaticSections();
+});
+
+function render() {
+  updateMeta();
+  updateKPIs();
+  updatePanels();
+  updateTimeline();
+  updateCharts();
+  updateMatriz();
+  updateVenn();
+  updateTable();
+  updateRecos();
+}
+
+/* =========================================================================
+   FILTERS
+   ========================================================================= */
+function buildFilters() {
+  const row = document.getElementById('filterRow');
+  row.innerHTML = '';
+  CATS.forEach(cat => {
+    const c = document.createElement('button');
+    c.className = 'chip';
+    c.textContent = cat;
+    c.onclick = () => applyFilter(cat);
+    row.appendChild(c);
+  });
+  const reset = document.createElement('button');
+  reset.className = 'chip-reset';
+  reset.textContent = '✕ Limpiar filtros';
+  reset.onclick = () => applyFilter(null);
+  row.appendChild(reset);
+}
+
+function applyFilter(cat) {
+  activeFilter = activeFilter === cat ? null : cat;
+  document.querySelectorAll('.chip').forEach(c => {
+    c.classList.toggle('active', c.textContent === activeFilter);
+  });
+  render();
+}
+
+/* =========================================================================
+   META STRIP
+   ========================================================================= */
+function updateMeta() {
+  const refs = getFiltered();
+  const stat = getFilteredStat();
+  document.getElementById('mTotal').textContent = refs.length;
+  const years = stat.map(r => r.anio).filter(y => y > 0).sort((a,b) => a - b);
+  document.getElementById('mRango').textContent = years.length ? `${years[0]}–${years[years.length-1]}` : '—';
+  const cats = new Set(refs.map(r => r.categoria));
+  document.getElementById('mCats').textContent = cats.size;
+  document.getElementById('mDirectas').textContent = refs.filter(r => r.rol === 'core').length;
+}
+
+/* =========================================================================
+   KPIs
+   ========================================================================= */
+function updateKPIs() {
+  const stat = getFilteredStat();
+  const all = getStatRefs();
+
+  // IST: % de categorías cubiertas (con al menos 1 ref)
+  const coveredCats = new Set(stat.map(r => r.categoria));
+  const ist = Math.round((coveredCats.size / CATS.length) * 100);
+
+  // IA: % de refs de los últimos 5 años
+  const currentYear = 2026;
+  const recent = stat.filter(r => r.anio >= currentYear - 5).length;
+  const ia = stat.length ? Math.round((recent / stat.length) * 100) : 0;
+
+  // IPD: promedio de ipd
+  const ipdSum = stat.reduce((s, r) => s + r.ipd, 0);
+  const ipdAvg = stat.length ? (ipdSum / stat.length).toFixed(2) : 0;
+
+  // ITG: % de refs de Perú o Latam
+  const localCountries = ['Perú', 'Colombia', 'Chile', 'México', 'Brasil', 'Argentina', 'Ecuador', 'Uruguay', 'Bolivia', 'Venezuela', 'Costa Rica', 'Latam'];
+  const localRefs = stat.filter(r => localCountries.includes(r.pais)).length;
+  const itg = stat.length ? Math.round((localRefs / stat.length) * 100) : 0;
+
+  const kpis = [
+    { tag: 'IST · Saturación temática', val: ist + '%', note: `${coveredCats.size} de ${CATS.length} categorías cubiertas`, pct: ist, color: ist >= 70 ? 'var(--senal)' : 'var(--ambar)' },
+    { tag: 'IA · Índice de actualidad', val: ia + '%', note: `${recent} de ${stat.length} refs. en últimos 5 años`, pct: ia, color: ia >= 60 ? 'var(--senal)' : 'var(--ambar)' },
+    { tag: 'IPD · Proximidad disciplinaria', val: ipdAvg + '/3', note: `Promedio IPD del corpus filtrado`, pct: Math.round((ipdAvg / 3) * 100), color: ipdAvg >= 2 ? 'var(--senal)' : 'var(--ambar)' },
+    { tag: 'ITG · Transferibilidad geográfica', val: itg + '%', note: `${localRefs} refs. de Perú/Latam`, pct: itg, color: itg >= 40 ? 'var(--senal)' : 'var(--ambar)' },
+  ];
+
+  const grid = document.getElementById('kpiGrid');
+  grid.innerHTML = kpis.map(k => `
+    <div class="kpi">
+      <span class="badge-real">DATO REAL</span>
+      <div class="tag">${k.tag}</div>
+      <div class="val" style="color:${k.color}">${k.val}</div>
+      <div class="note">${k.note}</div>
+      <div class="bar"><div class="bar-fill" style="width:${k.pct}%;background:${k.color}"></div></div>
+    </div>
+  `).join('');
+
+  // IPD Distribution
+  const ipdDist = [0,1,2,3].map(lvl => stat.filter(r => r.ipd === lvl).length);
+  const ipdTotal = stat.length || 1;
+  const ipdColors = ['var(--niebla)', 'var(--ambar)', 'var(--acento)', 'var(--senal)'];
+  const ipdLabels = ['IPD 0', 'IPD 1', 'IPD 2', 'IPD 3'];
+
+  // ITG Distribution
+  const peruRefs = stat.filter(r => r.pais === 'Perú').length;
+  const latamRefs = stat.filter(r => localCountries.includes(r.pais) && r.pais !== 'Perú').length;
+  const globalRefs = stat.length - peruRefs - latamRefs;
+  const itgDist = [peruRefs, latamRefs, globalRefs];
+  const itgColors = ['var(--senal)', 'var(--acento)', 'var(--niebla)'];
+  const itgLabels = ['Perú', 'Latam', 'Global'];
+
+  // Country chips
+  const countryCounts = {};
+  stat.forEach(r => { countryCounts[r.pais] = (countryCounts[r.pais] || 0) + 1; });
+  const sortedCountries = Object.entries(countryCounts).sort((a,b) => b[1] - a[1]).slice(0, 12);
+
+  const ipdRow = document.getElementById('ipdRow');
+  ipdRow.innerHTML = `
+    <div class="dist-card">
+      <div class="tag">Distribución IPD · Índice de Proximidad Disciplinaria</div>
+      <div class="dist-sub">Cuán cerca está cada referencia del objeto exacto (MPI-DUAE en un IESP de Lima), en escala 0–3. Más alto = más directo.</div>
+      <div class="hbar">
+        ${ipdDist.map((n, i) => `<span style="width:${(n/ipdTotal*100)}%;background:${ipdColors[i]}">${n}</span>`).join('')}
+      </div>
+      <div class="legend-row">
+        <div class="legend-item"><span class="legend-dot" style="background:${ipdColors[0]}"></span>IPD 0 · base instrumental: ${ipdDist[0]}</div>
+        <div class="legend-item"><span class="legend-dot" style="background:${ipdColors[1]}"></span>IPD 1 · transferencia temática: ${ipdDist[1]}</div>
+        <div class="legend-item"><span class="legend-dot" style="background:${ipdColors[2]}"></span>IPD 2 · proximidad regional: ${ipdDist[2]}</div>
+        <div class="legend-item"><span class="legend-dot" style="background:${ipdColors[3]}"></span>IPD 3 · convergencia exacta: ${ipdDist[3]}</div>
+      </div>
+    </div>
+    <div class="dist-card">
+      <div class="tag">Distribución ITG · Transferibilidad Geográfica</div>
+      <div class="dist-sub">De qué país proviene la evidencia, según su cercanía al contexto IESP-Lima. Perú = polo a tierra directo; Global = requiere adaptación local.</div>
+      <div class="hbar">
+        ${itgDist.map((n, i) => `<span style="width:${(n/ipdTotal*100)}%;background:${itgColors[i]}">${n}</span>`).join('')}
+      </div>
+      <div class="legend-row">
+        <div class="legend-item"><span class="legend-dot" style="background:${itgColors[0]}"></span>Perú · directo: ${itgDist[0]}</div>
+        <div class="legend-item"><span class="legend-dot" style="background:${itgColors[1]}"></span>Latam · alta transferibilidad: ${itgDist[1]}</div>
+        <div class="legend-item"><span class="legend-dot" style="background:${itgColors[2]}"></span>Global · adaptación local: ${itgDist[2]}</div>
+      </div>
+      <div class="dist-sub" style="margin-top:10px;margin-bottom:4px">Países del corpus (■ resaltado = Perú/Latam):</div>
+      <div class="geo-chips">
+        ${sortedCountries.map(([p, n]) => `<span class="geo-chip ${localCountries.includes(p) ? 'highlight' : ''}">${p} (${n})</span>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================================
+   PANELS (6 contexts)
+   ========================================================================= */
+function updatePanels() {
+  const panelDefs = [
+    { id: 'A', name: 'Competencias creativas', cat: 'Competencias Creativas', desc: 'Pensamiento divergente, TTCT, creatividad pedagógica en educación superior.' },
+    { id: 'B', name: 'Motivación intrínseca', cat: 'Motivación Intrínseca', desc: 'SDT, IMI, autonomía y engagement en entornos activos.' },
+    { id: 'C', name: 'Bienestar psicosocial', cat: 'Bienestar Psicosocial', desc: 'Salud mental, pertenencia, seguridad psicológica, WEMWBS.' },
+    { id: 'D', name: 'Estilos de aprendizaje', cat: 'Estilos de Aprendizaje', desc: 'Ciclo de Kolb, PBL/ABP, aprendizaje experiencial y blended.' },
+    { id: 'E', name: 'Equidad e inclusión', cat: 'Equidad e Inclusión', desc: 'DUA/UDL, neurodiversidad, accesibilidad y pertenencia NEE.' }
+  ];
+
+  const stat = getStatRefs();
+  const grid = document.getElementById('panelGrid');
+  grid.innerHTML = panelDefs.map(p => {
+    const catRefs = stat.filter(r => r.categoria === p.cat);
+    const directas = catRefs.filter(r => r.ipd >= 2).length;
+    const exactas = catRefs.filter(r => r.ipd >= 3).length;
+    const genColor = semaColor(catRefs.length, 5);
+    const objColor = semaColor(exactas, 5);
+    if (activeFilter && activeFilter !== p.cat) return '';
+    return `
+      <div class="panel">
+        <div class="pid">${p.id}</div>
+        <h3>${p.name}</h3>
+        <p>${p.desc}</p>
+        <div class="sema-row">
+          <div class="sema">
+            <div class="sl">General</div>
+            <span class="dot r-${genColor}"></span>
+            <span class="sv c-${genColor}">${semaLabel(catRefs.length)}</span>
+            <div class="sc">${catRefs.length} refs</div>
+          </div>
+          <div class="sema">
+            <div class="sl">MPI-DUAE</div>
+            <span class="dot r-${objColor}"></span>
+            <span class="sv c-${objColor}">${semaLabel(exactas)}</span>
+            <div class="sc">${exactas} directas</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* =========================================================================
+   TIMELINE
+   ========================================================================= */
+function updateTimeline() {
+  const refs = getFilteredStat();
+  const yearCounts = {};
+  refs.forEach(r => { yearCounts[r.anio] = (yearCounts[r.anio] || 0) + 1; });
+  delete yearCounts[0]; // excluir refs sin año (no graficar columna fantasma)
+  const years = Object.keys(yearCounts).map(Number).filter(y => y > 0).sort((a, b) => a - b);
+  const maxCount = Math.max(...years.map(y => yearCounts[y]), 1);
+
+  const bars = document.getElementById('tlBars');
+  bars.innerHTML = years.map(y => {
+    const count = yearCounts[y];
+    const pct = (count / maxCount) * 100;
+    const isFound = y < 2015;
+    return `
+      <div class="tl-col" data-year="${y}" data-count="${count}" data-found="${isFound}">
+        <div class="v">${count}</div>
+        <div class="b ${isFound ? 'found' : ''}" style="height:${Math.max(pct, 3)}%"></div>
+        <div class="yr">${y}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+/* =========================================================================
+   CHARTS (Chart.js)
+   ========================================================================= */
+function updateCharts() {
+  const refs = getFilteredStat();
+  const catCounts = CATS.map(c => refs.filter(r => r.categoria === c).length);
+  const enfCounts = ENFOQUES.map(e => refs.filter(r => r.enfoque === e).length);
+  const colors = ['#6c8cff', '#43d9ad', '#f5a623', '#ff5d5d', '#b07cff', '#5bc0de'];
+
+  // Destroy existing
+  if (chartCat) chartCat.destroy();
+  if (chartEnf) chartEnf.destroy();
+
+  const commonOpts = {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: 'rgba(39,56,79,.5)' }, ticks: { color: '#8a9bb0', font: { family: "'DM Mono', monospace", size: 11 } } },
+      y: { grid: { display: false }, ticks: { color: '#8a9bb0', font: { family: "'DM Mono', monospace", size: 11 } } }
+    }
+  };
+
+  chartCat = new Chart(document.getElementById('chartCat'), {
+    type: 'bar',
+    data: {
+      labels: CATS.map(c => c.length > 22 ? c.slice(0, 20) + '…' : c),
+      datasets: [{ data: catCounts, backgroundColor: colors.slice(0, CATS.length), borderRadius: 4 }]
+    },
+    options: commonOpts
+  });
+
+  chartEnf = new Chart(document.getElementById('chartEnf'), {
+    type: 'bar',
+    data: {
+      labels: ENFOQUES.map(e => e.length > 22 ? e.slice(0, 20) + '…' : e),
+      datasets: [{ data: enfCounts, backgroundColor: ENFOQUES.map((_, i) => colors[i % colors.length]), borderRadius: 4 }]
+    },
+    options: commonOpts
+  });
+}
+
+/* =========================================================================
+   MATRIX
+   ========================================================================= */
+function updateMatriz() {
+  const refs = getFilteredStat();
+  const table = document.getElementById('matrizTable');
+  const nCore = ENFOQUES.filter(e => CORE_ENF.includes(e)).length;
+  const nCtx = ENFOQUES.length - nCore;
+  // fila-grupo: núcleo | contexto
+  const groupRow = `<th></th>`
+    + `<th class="grp grp-core" colspan="${nCore}">■ Enfoques núcleo · entran al modelo estadístico</th>`
+    + `<th class="grp grp-ctx" colspan="${nCtx}">■ Enfoques contexto · marco teórico</th>`;
+  const thRow = '<th></th>' + ENFOQUES.map(e => {
+    const isCore = CORE_ENF.includes(e);
+    return `<th class="${isCore ? 'th-core' : 'th-ctx'}">${e}</th>`;
+  }).join('');
+
+  const rows = CATS.map(cat => {
+    if (activeFilter && activeFilter !== cat) return '';
+    const cells = ENFOQUES.map(enf => {
+      const n = refs.filter(r => r.categoria === cat && r.enfoque === enf).length;
+      return `<td class="${cellClass(n)}">${n}</td>`;
+    }).join('');
+    return `<tr><td>${cat}</td>${cells}</tr>`;
+  }).join('');
+
+  table.innerHTML = `<thead><tr class="grp-row">${groupRow}</tr><tr>${thRow}</tr></thead><tbody>${rows}</tbody>`;
+
+  // Enfoques split
+  const enfSplit = document.getElementById('enfSplit');
+  const coreHTML = CORE_ENF.map(e => {
+    const n = refs.filter(r => r.enfoque === e).length;
+    return `<div class="enf-item"><div class="en">${e}</div><div class="ed">Entra al modelo estadístico como variable operativa.</div><div class="et">${n} referencias</div></div>`;
+  }).join('');
+  const ctxHTML = CTX_ENF.map(e => {
+    const n = refs.filter(r => r.enfoque === e).length;
+    return `<div class="enf-item"><div class="en">${e}</div><div class="ed">Marco teórico y contextualización.</div><div class="et">${n} referencias</div></div>`;
+  }).join('');
+  enfSplit.innerHTML = `
+    <div class="enf-col core"><h3 style="margin-bottom:12px;color:var(--senal)">Enfoques núcleo</h3>${coreHTML}</div>
+    <div class="enf-col ctx"><h3 style="margin-bottom:12px">Enfoques contexto</h3>${ctxHTML}</div>
+  `;
+
+  // Gap cards
+  const gapCards = document.getElementById('gapCards');
+  const gaps = [];
+  CATS.forEach(cat => {
+    if (activeFilter && activeFilter !== cat) return;
+    ENFOQUES.forEach(enf => {
+      const n = refs.filter(r => r.categoria === cat && r.enfoque === enf).length;
+      if (n <= 2) {
+        gaps.push({ cat, enf, n, crit: n === 0 });
+      }
+    });
+  });
+
+  gapCards.innerHTML = gaps.slice(0, 8).map(g => `
+    <div class="gap-card ${g.crit ? '' : 'warn'}">
+      <div class="gc-cell">${g.cat} × ${g.enf}</div>
+      <span class="badge ${g.crit ? 'b-rojo' : 'b-ambar'}">${g.crit ? 'VACÍO CRÍTICO' : `${g.n} REF${g.n > 1 ? 'S' : ''}`}</span>
+      <p>${g.crit ? 'No se encontraron referencias que crucen esta categoría con este enfoque. Constituye un vacío metodológico.' : 'Cobertura insuficiente. Se requieren fuentes adicionales para fortalecer la argumentación.'}</p>
+      <ol>
+        <li>Buscar en Scopus: "${g.cat}" AND "${g.enf}" AND "higher education"</li>
+        <li>Explorar Web of Science con términos equivalentes en inglés</li>
+        <li>Revisar bases regionales: SciELO, Redalyc, ALICIA</li>
+      </ol>
+      <div class="db">Bases: Scopus · WoS · ERIC · SciELO</div>
+      <div class="src">Fuente sugerida: revisiones sistemáticas recientes (2022–2025)</div>
+    </div>
+  `).join('');
+}
+
+/* =========================================================================
+   VENN
+   ========================================================================= */
+function updateVenn() {
+  const refs = getFilteredStat();
+  const axes = [
+    { name: 'DUA', keywords: ['DUA', 'UDL', 'Universal Design'], desc: 'Principios del Diseño Universal de Aprendizaje aplicados a educación superior técnica.' },
+    { name: 'Experiencial', keywords: ['Experiencial', 'Kolb', 'PBL', 'project-based', 'service-learning'], desc: 'Aprendizaje basado en experiencia directa, ciclo de Kolb, proyectos y design thinking.' },
+    { name: 'Diseño competencias', keywords: ['competencias', 'creatividad', 'creative', 'design thinking', 'Diseño de competencias'], desc: 'Desarrollo de competencias creativas medibles y transferibles al mercado laboral.' },
+    { name: 'Inclusión', keywords: ['inclusión', 'Inclusión', 'equidad', 'neurodiversidad', 'discapacidad', 'accesibilidad'], desc: 'Equidad, pertenencia y adaptación para estudiantes con necesidades diversas en IESP.' }
+  ];
+  const counts = axes.map(ax => {
+    return refs.filter(r =>
+      ax.keywords.some(kw =>
+        r.categoria.toLowerCase().includes(kw.toLowerCase()) ||
+        r.subcategoria.toLowerCase().includes(kw.toLowerCase()) ||
+        r.enfoque.toLowerCase().includes(kw.toLowerCase())
+      )
+    ).length;
+  });
+
+  if (chartVenn) chartVenn.destroy();
+  chartVenn = new Chart(document.getElementById('chartVenn'), {
+    type: 'bar',
+    data: {
+      labels: axes.map(a => a.name),
+      datasets: [{ data: counts, backgroundColor: ['#6c8cff', '#f5a623', '#43d9ad', '#b07cff'], borderRadius: 6 }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: 'rgba(39,56,79,.5)' }, ticks: { color: '#8a9bb0', font: { family: "'DM Mono', monospace" } } },
+        y: { grid: { display: false }, ticks: { color: '#8a9bb0', font: { family: "'DM Mono', monospace" } } }
+      }
+    }
+  });
+
+  // Axis descriptions
+  document.getElementById('axisDesc').innerHTML = axes.map(a => `
+    <div class="axis-item"><div class="an">${a.name}</div><div class="ad">${a.desc}</div></div>
+  `).join('');
+}
+
+/* =========================================================================
+   TABLE
+   ========================================================================= */
+function updateTable() {
+  const refs = getFiltered();
+  const cols = ['id', 'categoria', 'subcategoria', 'enfoque', 'anio', 'rol'];
+  const labels = ['ID', 'Categoría', 'Subcategoría', 'Enfoque', 'Año', 'Rol'];
+
+  // Header
+  document.getElementById('refHead').innerHTML = labels.map((l, i) => {
+    const arrow = sortCol === cols[i] ? (sortDir === 'asc' ? '▲' : '▼') : '⇅';
+    return `<th data-col="${cols[i]}">${l} <span class="sort-arrow">${arrow}</span></th>`;
+  }).join('');
+
+  // Sort
+  let sorted = [...refs];
+  if (sortCol) {
+    sorted.sort((a, b) => {
+      let va = a[sortCol], vb = b[sortCol];
+      if (typeof va === 'number') return sortDir === 'asc' ? va - vb : vb - va;
+      return sortDir === 'asc' ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
+    });
+  }
+
+  // Body
+  document.getElementById('refBody').innerHTML = sorted.map(r => {
+    const rowClass = r.rol === 'ctx' ? 'row-ctx' : (r.rol === 'comp' ? 'row-comp' : '');
+    const roleTag = r.rol === 'core' ? 'rt-core' : (r.rol === 'comp' ? 'rt-comp' : 'rt-ctx');
+    const roleLabel = r.rol === 'core' ? 'Núcleo' : (r.rol === 'comp' ? 'Comp.' : 'Contexto');
+    return `<tr class="${rowClass}">
+      <td><span class="idref" data-id="${r.id}" style="font-family:var(--mono);font-size:0.76rem;color:var(--acento);cursor:help">${r.id}</span></td>
+      <td><span class="cat-pill">${r.categoria}</span></td>
+      <td>${r.subcategoria}</td>
+      <td>${r.enfoque}</td>
+      <td style="font-family:var(--mono)">${r.anio}</td>
+      <td><span class="role-tag ${roleTag}">${roleLabel}</span></td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('tableInfo').textContent = `Mostrando ${sorted.length} de ${REFS.length} referencias`;
+
+  // Sort click handlers
+  document.querySelectorAll('#refHead th').forEach(th => {
+    th.onclick = () => {
+      const col = th.dataset.col;
+      if (sortCol === col) { sortDir = sortDir === 'asc' ? 'desc' : 'asc'; }
+      else { sortCol = col; sortDir = 'asc'; }
+      updateTable();
+    };
+  });
+
+  // Tooltip handlers
+  document.querySelectorAll('.idref').forEach(el => {
+    el.addEventListener('mouseenter', (e) => {
+      const id = el.dataset.id;
+      const ref = REFS.find(r => r.id === id);
+      if (!ref) return;
+      const tip = document.getElementById('idtip');
+      tip.innerHTML = `<strong>${ref.id}: ${ref.titulo || ""}</strong><br><em>${ref.autores || ""} (${ref.anio})</em><br><span style="color:var(--niebla)">Revista: ${ref.revista || ""}</span><br>Cat: ${ref.categoria} · Sub: ${ref.subcategoria}<br>Enfoque: ${ref.enfoque} · IPD: ${ref.ipd} · País: ${ref.pais}`;
+      tip.style.display = 'block';
+      tip.style.left = (e.clientX + 14) + 'px';
+      tip.style.top = (e.clientY - 10) + 'px';
+    });
+    el.addEventListener('mousemove', (e) => {
+      const tip = document.getElementById('idtip');
+      tip.style.left = (e.clientX + 14) + 'px';
+      tip.style.top = (e.clientY - 10) + 'px';
+    });
+    el.addEventListener('mouseleave', () => {
+      document.getElementById('idtip').style.display = 'none';
+    });
+  });
+}
+
+/* =========================================================================
+   RECOS
+   ========================================================================= */
+function updateRecos() {
+  const recoDefs = [
+    { cat: 'Bienestar Psicosocial', level: 'rojo', badge: 'Vacío crítico', title: 'Pertenencia y bienestar en IESP Lima', strategies: ['Buscar: "sense of belonging" OR "WEMWBS" AND "technical higher education" AND "Peru" OR "Latin America"', 'Revisar datos ENDES/ENAHO sobre salud mental juvenil y adaptar PSSM/PSBS al español', 'Explorar repositorios ALICIA/RENATI para validaciones locales de escalas de pertenencia'], dbs: 'SciELO · Redalyc · ALICIA · ENDES', src: 'Solo 6 refs en el corpus; es una de las 2 VD del diseño. Prioridad máxima.' },
+    { cat: 'Motivación Intrínseca', level: 'rojo', badge: 'Vacío crítico', title: 'IMI/SDT en educación técnica', strategies: ['Buscar: "intrinsic motivation inventory" OR "self-determination" AND "vocational" OR "design students"', 'Revisar validaciones del IMI en español (población latinoamericana)', 'Contactar redes SDT (selfdeterminationtheory.org) para instrumentos adaptados'], dbs: 'Scopus · PsycINFO · SciELO', src: 'Solo 5 refs. Retirada del modelo estadístico; sostiene el marco teórico.' },
+    { cat: 'Estilos de Aprendizaje', level: 'ambar', badge: 'Parcial', title: 'Kolb/PBL en contexto peruano', strategies: ['Buscar: "experiential learning" AND "Kolb" AND "Peru" OR "Latin America"', 'Revisar aplicaciones de PBL/ABP en educación superior técnica peruana', 'Explorar EDCON, LACCEI y congresos regionales de innovación educativa'], dbs: 'Scopus · SciELO · Redalyc · LACCEI', src: '17 refs; buena base experiencial, débil anclaje peruano.' },
+    { cat: 'Equidad e Inclusión', level: 'ambar', badge: 'Parcial', title: 'DUA + creatividad integrados en IESP', strategies: ['Buscar: "UDL" AND "creativity" AND "assessment" AND "higher education"', 'Explorar publicaciones CAST y UDL-IRN para marcos de intervención', 'Revisar normativa MINEDU/CONADIS sobre inclusión en IESP'], dbs: 'CAST · ERIC · Scopus · MINEDU', src: '26 refs; falta la intersección DUA × creatividad medida.' },
+    { cat: 'Competencias Creativas', level: 'verde', badge: 'Cubierto', title: 'Creatividad × IESP Lima (anclaje local)', strategies: ['Buscar: "creative competencies" AND "technical higher education" AND "Peru"', 'Explorar tesis doctorales peruanas en ALICIA y RENATI', 'Triangular TTCT con normas latinoamericanas (Said-Metwaly, Palmiero)'], dbs: 'ALICIA · RENATI · SciELO · LACCEI', src: '65 refs; eje mejor cubierto. Reforzar solo anclaje peruano (IPD=3).' }
+  ];
+
+  const grid = document.getElementById('recoGrid');
+  grid.innerHTML = recoDefs
+    .filter(r => !activeFilter || r.cat === activeFilter)
+    .map(r => `
+      <div class="reco ${r.level === 'ambar' ? 'parcial' : ''}">
+        <span class="badge b-${r.level}">${r.badge}</span>
+        <h4>${r.title}</h4>
+        <ol>${r.strategies.map(s => `<li>${s}</li>`).join('')}</ol>
+        <div class="db">Bases: ${r.dbs}</div>
+        <div class="src">Fuente: ${r.src}</div>
+      </div>
+    `).join('');
+}
+
+/* =========================================================================
+   STATIC SECTIONS (built once)
+   ========================================================================= */
+function buildStaticSections() {
+  // SEMINALES
+  const semDefs = [
+    {
+      title: 'VI — Modelo pedagógico', color: '#b07cff', badge: 'Variable independiente',
+      authors: [
+        { name: 'David Kolb', year: 1984, desc: 'Experiential Learning Theory — ciclo de aprendizaje concreto-reflexivo-abstracto-activo.', inCorpus: true },
+        { name: 'CAST / Rose & Meyer', year: 2002, desc: 'Universal Design for Learning — múltiples medios de representación, acción, compromiso.', inCorpus: false },
+        { name: 'Ken Robinson', year: 2007, desc: 'Creatividad como competencia educativa transversal.', inCorpus: false },
+        { name: 'Alice Kolb & David Kolb', year: 2005, desc: 'Working paper: estilos de aprendizaje y educador experiencial.', inCorpus: true }
+      ]
+    },
+    {
+      title: 'VD1 — Competencias creativas', color: 'var(--acento)', badge: 'Variable dependiente 1',
+      authors: [
+        { name: 'E. Paul Torrance', year: 1988, desc: 'TTCT — fluidez, flexibilidad, originalidad, elaboración. Instrumento de la VD1.', inCorpus: true },
+        { name: 'Teresa M. Amabile', year: 1983, desc: 'Psicología social de la creatividad: el entorno impacta el desempeño creativo.', inCorpus: true },
+        { name: 'Kaufman & Beghetto', year: 2009, desc: 'Modelo de las 4-C: creatividad como aprendizaje (mini-c, little-c), no don exclusivo.', inCorpus: false },
+        { name: 'Robert J. Sternberg', year: 2006, desc: 'Vincula pensamiento crítico, creatividad e inteligencia en educación.', inCorpus: false },
+        { name: 'Said-Metwaly et al.', year: 2020, desc: 'Revisión sistemática de scoring y validez del TTCT.', inCorpus: true }
+      ]
+    },
+    {
+      title: 'VD2 — Pertenencia inclusiva', color: 'var(--senal)', badge: 'Variable dependiente 2',
+      authors: [
+        { name: 'Carol Goodenow', year: 1993, desc: 'PSSM — Psychological Sense of School Membership. Instrumento de la VD2.', inCorpus: true },
+        { name: 'Amy Edmondson', year: 1999, desc: 'Seguridad psicológica: asumir riesgos creativos sin miedo al rechazo.', inCorpus: true },
+        { name: 'Hausmann et al.', year: 2009, desc: 'Sentido de pertenencia y persistencia universitaria.', inCorpus: true }
+      ]
+    },
+    {
+      title: 'MET — Metodología', color: 'var(--ambar)', badge: 'Marco metodológico',
+      authors: [
+        { name: 'Jacob Cohen', year: 1988, desc: 'Statistical Power Analysis — d de Cohen, tamaño de efecto.', inCorpus: false },
+        { name: 'Creswell', year: 2018, desc: 'Autoridad en diseños de investigación educativa.', inCorpus: false },
+        { name: 'Hernández-Sampieri', year: 2018, desc: 'Ruta cuasi-experimental y alcance explicativo — referencia Latam.', inCorpus: false }
+      ]
+    }
+  ];
+
+  const semGrid = document.getElementById('semGrid');
+  semGrid.innerHTML = semDefs.map(s => `
+    <div class="sem-col" style="border-top:3px solid ${s.color}">
+      <span class="sem-badge" style="background:${s.color}20;color:${s.color};border:1px solid ${s.color}40">${s.badge}</span>
+      <h4>${s.title}</h4>
+      ${s.authors.map(a => `
+        <div class="sem-author">
+          <span>${a.inCorpus ? '●' : '○'}</span>
+          <span class="sa-name">${a.name}</span>
+          <span class="sa-year">${a.year}</span>
+          <div class="sa-desc">${a.desc}</div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+
+  // PROBLEMA
+  const probLevels = document.getElementById('probLevels');
+  probLevels.innerHTML = `
+    <div class="prob-card" style="border-top:3px solid var(--acento)">
+      <div class="tag" style="color:var(--acento)">Síntoma · El hecho observable</div>
+      <h4>Baja consolidación creativa y débil pertenencia</h4>
+      <p>Estudiantes de Diseño de 1.er semestre en IESP públicos de Lima presentan <strong>baja consolidación de competencias creativas y débil sentido de pertenencia</strong>, asociados a deserción temprana. Es un problema medible, no una impresión: se manifiesta en abandono durante el primer ciclo.</p>
+    </div>
+    <div class="prob-card" style="border-top:3px solid var(--ambar)">
+      <div class="tag" style="color:var(--ambar)">Vacío · Lo que no se sabe</div>
+      <h4>Evidencia separada, efecto conjunto sin medir</h4>
+      <p>Existe evidencia <strong>por separado</strong> de DUA→inclusión, Kolb→creatividad y motivación como mediadora. Pero <strong>ninguna referencia mide el efecto conjunto</strong> de un modelo integrador en este contexto. No se sabe cuánto mejora ni si es significativo frente a la enseñanza regular.</p>
+    </div>
+    <div class="prob-card" style="border-top:3px solid var(--rojo)">
+      <div class="tag" style="color:var(--rojo)">Pregunta · Lo que el estudio resuelve</div>
+      <h4>¿Qué efecto produce el MPI-DUAE?</h4>
+      <p>¿Qué efecto produce el MPI-DUAE sobre las <strong>competencias creativas</strong> y el <strong>sentido de pertenencia inclusiva</strong>, frente a la enseñanza regular, en estudiantes de Diseño de 1.er semestre de un IESP público de Lima, 2026-2027?</p>
+    </div>
+  `;
+
+  // OBJETIVOS E HIPÓTESIS (modelo 1 VI → 2 VD)
+  const objHost = document.getElementById('probLevels');
+  if (objHost) {
+    const obj = document.createElement('div');
+    obj.className = 'card';
+    obj.style.cssText = 'margin-top:18px';
+    obj.innerHTML = `
+      <h4 style="margin-bottom:10px">Objetivos · general + 3 específicos</h4>
+      <p style="font-size:.86rem;margin-bottom:8px"><strong style="color:var(--hueso)">General:</strong> Determinar el efecto de la aplicación del MPI-DUAE (VI) sobre las competencias creativas y el sentido de pertenencia inclusiva, mediante diseño cuasi-experimental con grupo de comparación.</p>
+      <ol style="font-size:.86rem;color:var(--niebla);padding-left:20px;line-height:1.7;margin:0">
+        <li>Comparar las competencias creativas (TTCT) entre GE y GC post-intervención, controlando el pre-test (ANCOVA).</li>
+        <li>Comparar el sentido de pertenencia inclusiva (PSSM) entre ambos grupos post-intervención.</li>
+        <li>Estimar la magnitud del efecto (d de Cohen) del MPI-DUAE sobre cada variable dependiente.</li>
+      </ol>
+      <h4 style="margin:16px 0 8px">Hipótesis</h4>
+      <div class="qp hyp" style="font-size:.86rem"><strong>H₁:</strong> El grupo expuesto al MPI-DUAE obtiene puntuaciones significativamente mayores en competencias creativas y pertenencia inclusiva que el grupo de control (α = .05; d ≥ 0.5).</div>
+      <div class="qp hyp" style="font-size:.86rem;border-left-color:var(--rojo)"><strong>H₀:</strong> No hay diferencia significativa entre grupos en ninguna de las dos variables dependientes.</div>
+    `;
+    objHost.parentNode.insertBefore(obj, objHost.nextSibling);
+  }
+
+  // JUSTIFICACIÓN
+  const justifyCard = document.getElementById('justifyCard');
+  justifyCard.innerHTML = `
+    <p><strong>Saturación sin integración.</strong> El corpus demuestra que la literatura educativa ha alcanzado saturación temática en cada dimensión por separado: existen estudios robustos sobre DUA, sobre Kolb, sobre creatividad y sobre inclusión. Sin embargo, la integración de estos cuatro ejes en un modelo pedagógico unificado y medible permanece inexplorada.</p>
+    <p><strong>Originalidad del MPI-DUAE.</strong> Lo que hace original esta investigación no es la novedad de cada componente sino la <strong>arquitectura de su combinación</strong>: un modelo que opera los principios del DUA a través del ciclo experiencial de Kolb, midiendo su efecto en competencias creativas (TTCT) y pertenencia inclusiva (PSSM/PSLBASQ) con diseño cuasi-experimental y control estadístico (ANCOVA).</p>
+    <p><strong>Defensabilidad ante jurado.</strong> El vacío es <strong>verificable, cuantificable y falsable</strong>: (1) verificable porque la búsqueda en Scopus/WoS/ERIC con los cuatro términos combinados retorna cero resultados; (2) cuantificable porque la matriz categoría × enfoque muestra las celdas en rojo; (3) falsable porque cualquier hallazgo futuro de un estudio integrador modificaría el argumento de originalidad.</p>
+    <div class="eq-box">creatividad × inclusión × DUA × experiencial = 0 referencias en IESP de Lima</div>
+  `;
+
+  // DISEÑO
+  const designCard = document.getElementById('designCard');
+  designCard.innerHTML = `
+    <div class="qbox">
+      <h4 style="margin-bottom:8px">Título reformulado · cuantitativo</h4>
+      <div class="qp" style="font-style:normal">Efecto del <strong>Modelo Pedagógico Integrado DUA-Experiencial (MPI-DUAE)</strong> sobre las competencias creativas y el sentido de pertenencia inclusiva en estudiantes de Diseño de primer semestre de un IESP público de Lima Metropolitana: estudio cuasi-experimental, 2026-2027.</div>
+      <p style="font-size:.8rem;color:var(--niebla);margin:8px 0 0">Reformulaciones clave: «efectividad en la generación» → «<strong style="color:var(--hueso)">efecto sobre</strong>» (causalidad medible) · «excelencia inclusiva» → «<strong style="color:var(--hueso)">sentido de pertenencia</strong>» (instrumento PSSM) · «cuasi-experimental» declarado desde el título.</p>
+
+      <h3 style="margin:20px 0 12px">Pregunta general de investigación</h3>
+      <div class="qp">¿Qué efecto produce el MPI-DUAE sobre las competencias creativas y el sentido de pertenencia inclusiva, frente a la enseñanza regular, en estudiantes de Diseño de 1.er semestre de un IESP público de Lima, 2026-2027?</div>
+
+      <h4 style="margin-top:18px;margin-bottom:10px">Operacionalización de variables · instrumentos presentes en el corpus</h4>
+      <p style="font-size:.82rem;color:var(--niebla);margin:-4px 0 10px">Modelo reducido a <strong>3 variables (1 VI + 2 VD)</strong> para proteger la potencia estadística con n≈150. Motivación (IMI) y bienestar (WEMWBS) se retiran del modelo y permanecen solo como sustento teórico en el marco: menos variables = más grados de libertad = mayor potencia.</p>
+      <table class="op">
+        <thead><tr><th>Variable</th><th>Rol</th><th>Instrumento</th><th>Dimensiones</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Aplicación del MPI-DUAE</td>
+            <td><span class="vrole ind">Independiente</span></td>
+            <td>Asignación a grupo + fidelidad de implementación</td>
+            <td>GE (MPI-DUAE) / GC (regular) · % implementación</td>
+          </tr>
+          <tr>
+            <td>Competencias creativas</td>
+            <td><span class="vrole dep">Dependiente 1</span></td>
+            <td>TTCT Figural (Torrance)</td>
+            <td>Fluidez · flexibilidad · originalidad · elaboración</td>
+          </tr>
+          <tr>
+            <td>Pertenencia inclusiva</td>
+            <td><span class="vrole dep">Dependiente 2</span></td>
+            <td>PSSM / PSBS</td>
+            <td>Pertenencia · aceptación percibida</td>
+          </tr>
+          <tr>
+            <td>Rendimiento previo</td>
+            <td><span class="vrole cov">Covariable</span></td>
+            <td>Nota de admisión / promedio escolar</td>
+            <td>Control estadístico ANCOVA</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h4 style="margin-top:18px;margin-bottom:10px">Esquema del diseño</h4>
+      <p style="font-size:.84rem;color:var(--niebla);margin:-4px 0 8px">Cuasi-experimental, dos grupos, medición pre y post (sin aleatorización individual: las secciones-clase ya están formadas).</p>
+      <div class="schema" style="font-family:var(--mono);font-size:.82rem;background:rgba(255,255,255,.03);border-radius:8px;padding:12px 14px;margin-bottom:14px;line-height:1.9">
+        <div><span style="color:var(--senal)">Grupo experimental</span>&nbsp; O₁ → <strong style="color:var(--hueso)">MPI-DUAE</strong> → O₂</div>
+        <div><span style="color:var(--niebla)">Grupo de control</span>&nbsp;&nbsp;&nbsp;&nbsp; O₁ → enseñanza regular → O₂</div>
+      </div>
+
+      <h4 style="margin-top:18px;margin-bottom:10px">Diseño experimental</h4>
+      <div class="dg-row">
+        <div class="dg" style="border-left:3px solid var(--senal)">
+          <h4 style="color:var(--senal)">GE — Grupo experimental</h4>
+          <p>Recibe intervención MPI-DUAE (12 sesiones, 16 semanas). Diseño de clases basado en principios DUA + ciclo de Kolb. Evaluación pre-post con TTCT y PSSM.</p>
+        </div>
+        <div class="dg" style="border-left:3px solid var(--niebla)">
+          <h4>GC — Grupo control</h4>
+          <p>Recibe enseñanza convencional sin modificaciones pedagógicas. Misma evaluación pre-post. Control de covariable (rendimiento previo).</p>
+        </div>
+      </div>
+
+      <h4 style="margin-top:18px;margin-bottom:10px">Análisis estadístico</h4>
+      <p style="font-size:0.88rem;color:var(--niebla)">Prueba principal: <strong style="color:var(--hueso)">ANCOVA</strong> (análisis de covarianza) con rendimiento previo como covariable. Tamaño de efecto: <strong style="color:var(--hueso)">d de Cohen</strong>. Si fallan los supuestos paramétricos → <strong style="color:var(--hueso)">U de Mann-Whitney / Wilcoxon</strong>. Nivel de significancia: α = 0.05. Efecto esperado: d ≥ 0.50 (medio). Potencia mínima: 1 − β ≥ 0.80.</p>
+
+      <h4 style="margin-top:18px;margin-bottom:10px">Hipótesis</h4>
+      <div class="qp hyp"><strong>H₁:</strong> Los estudiantes que participan del MPI-DUAE obtienen puntajes significativamente más altos en competencias creativas (TTCT) y pertenencia inclusiva (PSSM) que los del grupo control, controlando el rendimiento previo (p &lt; .05, d ≥ 0.50).</div>
+      <div class="qp hyp" style="border-left-color:var(--rojo)"><strong>H₀:</strong> No existe diferencia significativa entre GE y GC en competencias creativas ni pertenencia inclusiva tras controlar el rendimiento previo.</div>
+
+      <div class="qchanges">
+        <span class="qc">Cuasi-experimental pre-post</span>
+        <span class="qc">Grupos intactos (no aleatorización)</span>
+        <span class="qc">ANCOVA con covariable</span>
+        <span class="qc">d de Cohen ≥ 0.50</span>
+        <span class="qc">12 sesiones / 16 semanas</span>
+        <span class="qc">IESP Lima</span>
+      </div>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>
